@@ -1,0 +1,36 @@
+{
+  "name": "game-craft",
+  "version": "1.0.0",
+  "description": "Agent skill for game design, game UI, and game UX with static UI audit, progression curve simulation, project inventory, and design document scaffolding tools.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Choi Jinho",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JinHo-von-Choi/game-craft.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test scripts/tests/*.test.mjs",
+    "inventory": "node scripts/project-inventory.mjs",
+    "audit": "node scripts/ui-audit.mjs",
+    "curve": "node scripts/curve-sim.mjs",
+    "card": "node scripts/design-card.mjs"
+  },
+  "keywords": [
+    "game-design",
+    "game-ui",
+    "game-ux",
+    "hud",
+    "agent-skill",
+    "claude-code",
+    "codex",
+    "unity",
+    "godot",
+    "unreal",
+    "phaser"
+  ]
+}

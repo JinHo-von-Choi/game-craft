@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD bad fixture</title>
+<style>
+.health-label {
+  position: absolute;
+  left: 250px;
+  top: 40px;
+  font-size: 8px;
+  color: #777777;
+  background: #888888;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10vh;
+  width: 100vw;
+}
+
+.big-hud {
+  position: fixed;
+  width: 60vw;
+  height: 60vh;
+}
+
+.center-banner {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.btn {
+  width: 30px;
+  height: 30px;
+}
+</style>
+</head>
+<body>
+<div class="health-label">HP 100</div>
+<div class="spinner"></div>
+<div class="bottom-bar">Ammo: 30 / 90</div>
+<div class="big-hud">Persistent HUD</div>
+<div class="center-banner">Combo x12</div>
+<button class="btn" role="button">Jump</button>
+<canvas id="game" tabindex="0"></canvas>
+<script>
+const canvas = document.getElementById('game');
+const hpLabel = document.querySelector('.health-label');
+const ammoLabel = document.querySelector('.bottom-bar');
+const comboLabel = document.querySelector('.center-banner');
+
+canvas.addEventListener('click', () => {
+  canvas.requestPointerLock();
+});
+
+function updateLoop() {
+  hpLabel.textContent = 'HP ' + Math.floor(Math.random() * 100);
+  ammoLabel.textContent = 'Ammo: ' + Math.floor(Math.random() * 90);
+  comboLabel.textContent = 'Combo x' + Math.floor(Math.random() * 20);
+  requestAnimationFrame(updateLoop);
+}
+
+requestAnimationFrame(updateLoop);
+</script>
+</body>
+</html>

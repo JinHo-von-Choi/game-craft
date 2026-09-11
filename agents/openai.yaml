@@ -1,0 +1,4 @@
+interface:
+  display_name: "game-craft"
+  short_description: "게임 설계, 게임 UI, 게임 UX 설계·구현·검토"
+  default_prompt: "Use $game-craft to design, build, or audit this game. Detect the engine, pick the relevant lenses, and report with evidence."

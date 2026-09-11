@@ -1,0 +1,23 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test scripts/tests/*.test.mjs
+      - run: node scripts/ui-audit.mjs scripts/fixtures/hud-good.html
+      - run: node scripts/ui-audit.mjs scripts/fixtures/hud-bad.html --json > /dev/null || test $? -eq 1
+      - run: node scripts/curve-sim.mjs --model exp --levels 10 --income 30 --json > /dev/null
+      - run: node scripts/design-card.mjs --title CI --size card --lang en > /dev/null

@@ -1,0 +1,5 @@
+.panel {
+  font-size: 8px;
+  color: rgb(120, 120, 120);
+  background-color: rgb(130, 130, 130);
+}

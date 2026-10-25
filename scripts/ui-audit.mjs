@@ -4,7 +4,8 @@
  * and menu anti-patterns: off-screen-unsafe absolute coordinates, sub-minimum font sizes,
  * missing reduced-motion and safe-area handling, missing focus styles, HUD viewport budget
  * overruns, persistent center overlays, low text contrast, undersized touch targets,
- * ungated pointer lock, and polling-driven HUD updates. Zero external dependencies.
+ * ungated pointer lock, polling-driven HUD updates, HTML controls with no verifiable
+ * action, and images with no display-size constraint. Zero external dependencies.
  * Author: Choi Jinho
  * Created: 2026-09-11
  */
@@ -12,7 +13,7 @@
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import process from 'node:process';
 
 /**
@@ -43,12 +44,26 @@ Notes on heuristics:
   requestAnimationFrame call to the nearest preceding "function" or "=>" token,
   then forward to the matching closing brace; this is a textual approximation,
   not a real JavaScript parser.
+  UNVERIFIED_CONTROL and IMG_UNCONSTRAINED run on .html/.htm only. They read the
+  page's inline scripts and styles plus files it links with relative paths
+  (<script src>, <link rel="stylesheet">, and relative imports up to 3 levels).
+  When a linked file is remote, root-relative, or missing, the check that needs it
+  is skipped for that page instead of guessing.
 `;
 
 const SCAN_EXTENSIONS = new Set(['.html', '.htm', '.css', '.uss', '.uxml', '.tscn', '.jsx', '.tsx', '.vue', '.svelte']);
 const SKIP_DIRS = new Set(['node_modules', '.git']);
 const EXCLUDE_SELECTOR_TERMS_6 = ['modal', 'dialog', 'pause', 'overlay-hidden', '[hidden]'];
 const EXCLUDE_SELECTOR_TERMS_7 = ['modal', 'dialog', 'toast', 'prompt', 'pause', 'hint'];
+const HTML_EXTENSIONS = new Set(['.html', '.htm']);
+const ACTIVATION_ATTRS = new Set(['onclick', 'onpointerdown', 'onpointerup', 'onmousedown', 'onmouseup', 'ontouchstart', 'ontouchend', 'onkeydown', 'onkeyup', 'onkeypress', 'popovertarget', 'commandfor', 'formaction']);
+const FRAMEWORK_ACTION_ATTR_RE = /^(@|v-on:|x-on:|on:|ng-click$|\(click\)$|hx-(get|post|put|patch|delete)$)/;
+const SIZE_PROPS = new Set(['width', 'height', 'max-width', 'max-height', 'inline-size', 'max-inline-size', 'block-size', 'max-block-size']);
+const NON_CONSTRAINING_VALUES = new Set(['auto', 'none', 'initial', 'unset', 'inherit', 'revert']);
+const SIZE_UTILITY_CLASS_RE = /^(w|h|max-w|max-h|size)-(?!auto$|none$)/;
+const RELATIVE_IMPORT_RE = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bexport\s*[\w*{}\s,$]+\s*from\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
+const SELECTOR_CALL_RE = /\b(?:querySelectorAll|querySelector|closest|matches|getElementsByTagName)\s*\(\s*(['"`])([^'"`\n]*)\1/g;
+const MAX_IMPORT_DEPTH = 3;
 
 /**
  * Converts a character offset within a text string into a 1-indexed line number.
@@ -630,6 +645,330 @@ function checkHudPolling(fileText, file) {
 }
 
 /**
+ * Replaces every regex match with spaces, keeping newlines so offsets and lines stay valid.
+ */
+function blankMatches(text, re) {
+  return text.replace(re, (m) => m.replace(/[^\n]/g, ' '));
+}
+
+/**
+ * Blanks HTML comments and the bodies of <script> and <style> elements so a tag scan only
+ * sees markup.
+ */
+function markupOnly(fileText) {
+  let text = blankMatches(fileText, /<!--[\s\S]*?-->/g);
+  text = text.replace(/(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi, (m, open, tag, body, close) => open + body.replace(/[^\n]/g, ' ') + close);
+  return text;
+}
+
+/**
+ * Parses a tag's attribute text into a Map of lower-cased name to unquoted value ('' for
+ * bare attributes).
+ */
+function parseAttributes(attrText) {
+  const attrs = new Map();
+  const re = /([^\s=/>"']+)(?:\s*=\s*("([^"]*)"|'([^']*)'|[^\s>]+))?/g;
+  let match;
+  while ((match = re.exec(attrText))) {
+    const value = match[3] ?? match[4] ?? match[2] ?? '';
+    attrs.set(match[1].toLowerCase(), value);
+  }
+  return attrs;
+}
+
+/**
+ * Removes JavaScript block and line comments (a textual approximation that leaves "//"
+ * inside URLs such as "https://" untouched).
+ */
+function stripJsComments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
+}
+
+/**
+ * Escapes a string for literal use inside a RegExp.
+ */
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Returns true when script text names an id or class: either as an exact quoted string
+ * ('close') or inside a quoted selector string ('.panel .close', "#jump").
+ */
+function scriptReferencesName(scriptText, name, sigil) {
+  const n = escapeRegExp(name);
+  const exact = new RegExp(`(['"\`])${n}\\1`);
+  const selector = new RegExp(`['"\`][^'"\`\\n]*${escapeRegExp(sigil)}${n}(?![\\w-])[^'"\`\\n]*['"\`]`);
+  return exact.test(scriptText) || selector.test(scriptText);
+}
+
+/**
+ * Returns true when script text names a data-* attribute through a selector, a quoted
+ * attribute name, or the camel-cased dataset property.
+ */
+function scriptReferencesDataAttr(scriptText, attrName) {
+  const camel = attrName.slice(5).replace(/-([a-z])/g, (m, c) => c.toUpperCase());
+  return scriptText.includes(attrName) || new RegExp(`dataset\\.${escapeRegExp(camel)}(?![\\w$])`).test(scriptText);
+}
+
+/**
+ * Collects the inline <script> bodies (those without src) of a page, ignoring scripts
+ * inside HTML comments.
+ */
+function inlineScripts(fileText) {
+  const scripts = [];
+  const markup = blankMatches(fileText, /<!--[\s\S]*?-->/g);
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+  let match;
+  while ((match = re.exec(markup))) {
+    if (!parseAttributes(match[1]).has('src')) scripts.push(match[2]);
+  }
+  return scripts;
+}
+
+/**
+ * Lists the script src and stylesheet href values a page references.
+ */
+function externalRefs(fileText) {
+  const markup = blankMatches(fileText, /<!--[\s\S]*?-->/g);
+  const scripts = [];
+  const styles = [];
+  const re = /<(script|link)\b([^>]*)>/gi;
+  let match;
+  while ((match = re.exec(markup))) {
+    const attrs = parseAttributes(match[2]);
+    if (match[1].toLowerCase() === 'script' && attrs.has('src')) {
+      scripts.push(attrs.get('src'));
+    } else if (match[1].toLowerCase() === 'link' && /\bstylesheet\b/i.test(attrs.get('rel') || '') && attrs.has('href')) {
+      styles.push(attrs.get('href'));
+    }
+  }
+  return { scripts, styles };
+}
+
+/**
+ * Builds the linked context for a page from its own text only: inline scripts, no linked
+ * stylesheets, and completeness flags that are false whenever the page references
+ * external files. Used when no resolved context is supplied.
+ */
+function localLinkedContext(fileText) {
+  const refs = externalRefs(fileText);
+  return {
+    scripts: inlineScripts(fileText),
+    styles: [],
+    scriptsComplete: refs.scripts.length === 0,
+    stylesComplete: refs.styles.length === 0,
+  };
+}
+
+/**
+ * Resolves a reference relative to a base file, returning null for remote, protocol-relative,
+ * data:, or root-relative references whose target cannot be located from the file system.
+ */
+function resolveRelativeRef(ref, baseFile) {
+  if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(ref)) return null;
+  const clean = ref.split(/[?#]/)[0];
+  if (!clean) return null;
+  return resolve(dirname(baseFile), clean);
+}
+
+/**
+ * Reads a script and, recursively up to MAX_IMPORT_DEPTH, the relative modules it imports.
+ * Returns false when any relative target is missing; bare package imports are ignored.
+ */
+async function readScriptTree(path, depth, seen, texts) {
+  if (seen.has(path)) return true;
+  seen.add(path);
+  let text;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch {
+    return false;
+  }
+  texts.push(text);
+  if (depth >= MAX_IMPORT_DEPTH) return true;
+  let complete = true;
+  for (const match of text.matchAll(RELATIVE_IMPORT_RE)) {
+    const target = resolve(dirname(path), match[1]);
+    if (!(await readScriptTree(target, depth + 1, seen, texts))) complete = false;
+  }
+  return complete;
+}
+
+/**
+ * Resolves the scripts and stylesheets a page links with relative paths into a context
+ * { scripts, styles, scriptsComplete, stylesComplete }. Inline scripts are included; a
+ * reference that cannot be read marks the matching side incomplete.
+ */
+async function resolveLinkedContext(fileText, file) {
+  const refs = externalRefs(fileText);
+  const scripts = inlineScripts(fileText);
+  for (const body of scripts.slice()) {
+    for (const match of body.matchAll(RELATIVE_IMPORT_RE)) refs.scripts.push(match[1]);
+  }
+  let scriptsComplete = true;
+  const seen = new Set();
+  for (const ref of refs.scripts) {
+    const path = resolveRelativeRef(ref, file);
+    if (!path || !(await readScriptTree(path, 1, seen, scripts))) scriptsComplete = false;
+  }
+  const styles = [];
+  let stylesComplete = true;
+  for (const ref of refs.styles) {
+    const path = resolveRelativeRef(ref, file);
+    if (!path) {
+      stylesComplete = false;
+      continue;
+    }
+    try {
+      styles.push(await readFile(path, 'utf8'));
+    } catch {
+      stylesComplete = false;
+    }
+  }
+  return { scripts, styles, scriptsComplete, stylesComplete };
+}
+
+/**
+ * Returns true when script text targets every button on the page: a selector call
+ * (querySelector, querySelectorAll, closest, matches, getElementsByTagName) whose selector
+ * list has an unqualified last compound "button" or "[role=button]", or a tagName/nodeName
+ * comparison with "BUTTON". Qualified selectors such as "button.resume" do not count.
+ */
+function scriptDelegatesAllButtons(scriptText) {
+  if (/\.(tagName|nodeName)\s*===?\s*['"`]button['"`]/i.test(scriptText)) return true;
+  for (const match of scriptText.matchAll(SELECTOR_CALL_RE)) {
+    for (const part of match[2].split(',')) {
+      const compounds = part.trim().split(/\s*[>+~]\s*|\s+/).filter(Boolean);
+      const last = (compounds[compounds.length - 1] || '').replace(/:[\w-]+(\([^)]*\))?/g, '').toLowerCase();
+      if (last === 'button' || /^\[role=["']?button["']?\]$/.test(last)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Returns [start, end) offset ranges of <form> elements in markup.
+ */
+function formRanges(markup) {
+  const ranges = [];
+  const re = /<form\b[^>]*>([\s\S]*?)<\/form>/gi;
+  let match;
+  while ((match = re.exec(markup))) ranges.push([match.index, match.index + match[0].length]);
+  return ranges;
+}
+
+/**
+ * Rule UNVERIFIED_CONTROL (.html/.htm): a <button>, an <a> without href, or a role="button"
+ * element with no action the audit can verify. A control counts as wired when it has a
+ * native action (href, a submit/reset/default-type button inside a form or with a form attribute, popovertarget,
+ * commandfor, formaction), an activation handler or framework binding attribute, a
+ * selector call in the page's scripts that targets every button, or when its id, a class, or a data-*
+ * attribute is named in those scripts. CSS is not evidence of behavior. Disabled controls
+ * are skipped, and the rule is skipped when the page links a script it cannot read.
+ */
+function checkUnverifiedControl(fileText, file, linked) {
+  if (!linked.scriptsComplete) return [];
+  const scriptText = stripJsComments(linked.scripts.join('\n'));
+  const buttonDelegation = scriptDelegatesAllButtons(scriptText);
+  const markup = markupOnly(fileText);
+  const forms = formRanges(markup);
+  const findings = [];
+  const tagRe = /<([a-z][\w-]*)\b([^<>]*)>/gi;
+  let match;
+  while ((match = tagRe.exec(markup))) {
+    const tag = match[1].toLowerCase();
+    const attrs = parseAttributes(match[2]);
+    const isRoleButton = (attrs.get('role') || '').toLowerCase() === 'button';
+    if (tag !== 'button' && tag !== 'a' && !isRoleButton) continue;
+    if (tag === 'a' && attrs.has('href')) continue;
+    if (attrs.has('disabled')) continue;
+    if (tag === 'button') {
+      const type = (attrs.get('type') || '').toLowerCase();
+      const inForm = forms.some(([start, end]) => match.index > start && match.index < end);
+      const hasForm = inForm || attrs.has('form');
+      if (hasForm && (type === 'submit' || type === 'reset' || type === '')) continue;
+    }
+    const names = [...attrs.keys()];
+    if (names.some((name) => ACTIVATION_ATTRS.has(name) || FRAMEWORK_ACTION_ATTR_RE.test(name))) continue;
+    if ((tag === 'button' || isRoleButton) && buttonDelegation) continue;
+    const id = attrs.get('id');
+    if (id && scriptReferencesName(scriptText, id, '#')) continue;
+    const classes = (attrs.get('class') || '').split(/\s+/).filter(Boolean);
+    if (classes.some((cls) => scriptReferencesName(scriptText, cls, '.'))) continue;
+    if (names.some((name) => name.startsWith('data-') && scriptReferencesDataAttr(scriptText, name))) continue;
+    const label = `<${tag}${id ? ` id="${id}"` : ''}${classes.length ? ` class="${classes.join(' ')}"` : ''}>`;
+    findings.push(makeFinding(
+      'UNVERIFIED_CONTROL', 'warn', file, offsetToLine(fileText, match.index),
+      `${label} has no action the audit can verify: no href or submit role, no activation handler attribute, and its id, classes, and data attributes are not named in the page's scripts`,
+      match[0].trim(),
+    ));
+  }
+  return findings;
+}
+
+/**
+ * Returns true when the last compound of a selector can match an <img> with the given id
+ * and classes: its type is img or * (or absent), and every .class and #id it requires is
+ * present. Pseudo-classes and attribute selectors are ignored.
+ */
+function compoundMatchesImg(selector, id, classes) {
+  const parts = selector.trim().split(/\s*[>+~]\s*|\s+/).filter(Boolean);
+  if (parts.length === 0) return false;
+  const compound = parts[parts.length - 1].replace(/::?[\w-]+(\([^)]*\))?/g, '').replace(/\[[^\]]*\]/g, '');
+  const typeMatch = compound.match(/^([a-z][\w-]*|\*)/i);
+  if (typeMatch && !['img', '*'].includes(typeMatch[1].toLowerCase())) return false;
+  const requiredClasses = [...compound.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+  const requiredIds = [...compound.matchAll(/#([\w-]+)/g)].map((m) => m[1]);
+  if (!typeMatch && requiredClasses.length === 0 && requiredIds.length === 0) return false;
+  return requiredClasses.every((cls) => classes.includes(cls)) && requiredIds.every((rid) => rid === id);
+}
+
+/**
+ * Returns true when a declaration list sets a display-size property to a constraining value.
+ */
+function hasSizeConstraint(declarations) {
+  return declarations.some((d) => SIZE_PROPS.has(d.prop) && !NON_CONSTRAINING_VALUES.has(d.value.toLowerCase()));
+}
+
+/**
+ * Rule IMG_UNCONSTRAINED (.html/.htm): an <img> with no display-size constraint the audit
+ * can find: no width/height attribute, no size property in its inline style, no size
+ * utility class (other than -auto and -none), and no rule in the page's styles or linked stylesheets whose selector can
+ * match it (img, *, its classes, or its id as the last compound) and sets a size property.
+ * Media conditions are not evaluated. Skipped when the page links a stylesheet it cannot
+ * read.
+ */
+function checkImgUnconstrained(fileText, file, rules, linked) {
+  if (!linked.stylesComplete) return [];
+  const allRules = [
+    ...rules.filter((rule) => rule.kind === 'block'),
+    ...linked.styles.flatMap((text) => parseCssChunk(text, 1)),
+  ];
+  const markup = markupOnly(fileText);
+  const findings = [];
+  const re = /<img\b([^<>]*)>/gi;
+  let match;
+  while ((match = re.exec(markup))) {
+    const attrs = parseAttributes(match[1]);
+    if (attrs.has('width') || attrs.has('height')) continue;
+    if (attrs.has('style') && hasSizeConstraint(parseDeclarations(attrs.get('style')))) continue;
+    const id = attrs.get('id') || '';
+    const classes = (attrs.get('class') || '').split(/\s+/).filter(Boolean);
+    if (classes.some((cls) => SIZE_UTILITY_CLASS_RE.test(cls))) continue;
+    const constrained = allRules.some((rule) => hasSizeConstraint(rule.declarations)
+      && rule.selector.split(',').some((sel) => compoundMatchesImg(sel, id, classes)));
+    if (constrained) continue;
+    findings.push(makeFinding(
+      'IMG_UNCONSTRAINED', 'warn', file, offsetToLine(fileText, match.index),
+      `<img${attrs.has('src') ? ` src="${attrs.get('src')}"` : ''}> has no display-size constraint the audit can find (width/height attribute, inline size, or a matching CSS size rule), so it renders at its intrinsic size`,
+      match[0].trim(),
+    ));
+  }
+  return findings;
+}
+
+/**
  * Parses a Godot .tscn text file into an array of node objects: { type, name, line,
  * props: { key: { value, line } } }.
  */
@@ -723,9 +1062,11 @@ function auditTscn(fileText, file, minFont) {
 }
 
 /**
- * Runs every applicable rule against one file's text and returns its findings.
+ * Runs every applicable rule against one file's text and returns its findings. linked is
+ * the page's resolved script and stylesheet context (see resolveLinkedContext); when it is
+ * omitted only the file's own text is used.
  */
-function auditFile(fileText, file, ext, budgetPercent, minFont) {
+function auditFile(fileText, file, ext, budgetPercent, minFont, linked) {
   if (ext === '.tscn') {
     return auditTscn(fileText, file, minFont);
   }
@@ -743,6 +1084,11 @@ function auditFile(fileText, file, ext, budgetPercent, minFont) {
   findings.push(...checkTouchTargetSmall(rules, fileText, file));
   findings.push(...checkPointerLockUngated(fileText, file));
   findings.push(...checkHudPolling(fileText, file));
+  if (HTML_EXTENSIONS.has(ext)) {
+    const context = linked || localLinkedContext(fileText);
+    findings.push(...checkUnverifiedControl(fileText, file, context));
+    findings.push(...checkImgUnconstrained(fileText, file, rules, context));
+  }
   return findings;
 }
 
@@ -870,7 +1216,8 @@ async function main(argv) {
   for (const file of uniqueFiles) {
     const fileText = await readFile(file, 'utf8');
     const ext = extname(file).toLowerCase();
-    findings.push(...auditFile(fileText, file, ext, parsed.budget, parsed.minFont));
+    const linked = HTML_EXTENSIONS.has(ext) ? await resolveLinkedContext(fileText, file) : undefined;
+    findings.push(...auditFile(fileText, file, ext, parsed.budget, parsed.minFont, linked));
   }
 
   const summary = {};
@@ -912,6 +1259,7 @@ export {
   main,
   parseArgs,
   auditFile,
+  resolveLinkedContext,
   collectFiles,
   contrastRatio,
   parseColor,

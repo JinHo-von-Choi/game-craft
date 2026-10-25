@@ -1,7 +1,7 @@
 ---
 name: game-craft
 description: "게임 설계·개발·UI·UX 전역 스킬. 게임 기획(코어 루프, 진행·경제 곡선, 장르 규칙, GDD·디자인 카드), 게임 UI(HUD, 메뉴, 오버레이, 앵커·스케일링·세이프 에어리어, 포커스 내비게이션, 타이포그래피), 게임 UX(온보딩, 게임 필, 접근성, 플레이테스트, 텔레메트리), 엔진별 UI 구현(Unity, Godot, Unreal, Phaser, PixiJS, three.js, R3F, Bevy, Roblox), 플랫폼 제약(모바일, 콘솔, Steam Deck, VR, 웹), 수익화 윤리와 규제(확률형 아이템 고지, 루트박스)를 다룬다. 트리거: 게임 만들어, 게임 기획, HUD, 헬스바, 메인 메뉴, 일시정지, 설정 화면, 인벤토리 UI, 세이프 에어리어, 게임패드 내비게이션, 코어 루프, 레벨 디자인, 밸런스, 경험치 곡선, 경제 설계, 가챠, 온보딩, 튜토리얼, 게임 필, 주스, 플레이테스트, 리텐션, 게임 접근성, game design, game UI, game UX, GDD, roguelike, RPG, platformer, Unity UI Toolkit, Godot Control, UMG, Phaser, three.js game."
-version: 1.0.0
+version: 1.1.0
 ---
 
 # game-craft
@@ -46,7 +46,7 @@ node scripts/project-inventory.mjs <dir> --json
 |-|-|
 | 재미, 동기, 플레이어 유형, MDA, 렌즈, 몰입 | references/design-frameworks.md |
 | 코어 루프, 진행, 경험치, 레벨 곡선, 경제, 인플레이션, 밸런스, 난이도 | references/loops-progression-economy.md |
-| 로그라이크, RPG, 플랫포머, 퍼즐, FPS, 카드, 타워디펜스, 서바이벌, 비주얼노벨, 방치형, 4X, MOBA, 배틀로얄, 리듬, 메트로배니아, 소울라이크, 가챠 | references/genre-lenses.md |
+| 로그라이크, RPG, 플랫포머, 퍼즐, FPS, 카드, 타워디펜스, 서바이벌, 비주얼노벨, 방치형, 4X, MOBA, 배틀로얄, 리듬, 메트로배니아, 소울라이크, 가챠, 익스트랙션, 협동 파티 | references/genre-lenses.md |
 | 레벨, 스테이지, 내러티브, 대화, 절차 생성, 세이브, 카메라, 오디오, AI, 입력, 매치메이킹 | references/level-narrative-systems.md |
 | 기획서, GDD, 디자인 카드, 원페이지, 프로토타입, 스코프, 마일스톤, 출시, 라이브 운영 KPI | references/process-and-docs.md |
 | HUD, 오버레이, 미니맵, 체력바, 조준점, 다이제틱, 플레이필드 보호, safe area | references/ui-hud-principles.md |
@@ -89,7 +89,10 @@ node scripts/project-inventory.mjs <dir> --json
    ```
    node scripts/curve-sim.mjs --model exp --base 100 --growth 1.15 --levels 50 --income 30 --currency-income 12 --sink-base 50 --sink-growth 1.1
    ```
-   WALL, FLAT, INFLATION, STARVATION 플래그와 곡선 형태(front-loaded, even, back-loaded)를 해석해 튜닝 범위를 정한다.
+   WALL, FLAT, INFLATION, STARVATION 플래그와 곡선 형태(front-loaded, even, back-loaded)를 해석해 튜닝 범위를 정한다. 환생(프레스티지)이 있으면 회차를 시뮬레이션하고 NO_FIRST_REWARD, RESET_LOSES, DEPTH_STALL, FAST_RECOVERY를 references/loops-progression-economy.md 3.4로 해석한다:
+   ```
+   node scripts/curve-sim.mjs --model exp --levels 40 --income 30 --income-growth 1.1 --prestige-runs 10 --run-hours 1 --prestige-bonus 0.05
+   ```
 7. 문서 크기를 고른다:
    ```
    node scripts/design-card.mjs --title "대시 무적 프레임" --genre platformer --size card --lang ko
@@ -107,8 +110,9 @@ node scripts/project-inventory.mjs <dir> --json
    ```
    node scripts/ui-audit.mjs <ui 디렉터리 또는 파일> --budget 25
    ```
-   error 등급(ABS_DESIGN_PX, HUD_COVERAGE_OVER_BUDGET)은 반드시 없애고 warn 은 사유를 적고 남기거나 고친다.
+   error 등급(ABS_DESIGN_PX, HUD_COVERAGE_OVER_BUDGET)은 반드시 없애고 warn 은 사유를 적고 남기거나 고친다. UNVERIFIED_CONTROL은 누르면 아무 일도 없는 단추 후보이므로, 남길 때는 핸들러가 붙는 위치를 근거로 적는다.
 5. 변경 후 증거를 남긴다. 해상도 두 가지 이상, 종횡비 변경, 게임패드만으로 메뉴 왕복, safe area 확인 결과를 "무엇을, 어느 해상도에서, 어떻게 관찰했는지"로 보고한다. 스크린샷은 타이밍을 증명하지 못하므로 타이밍 주장은 로그나 프레임 계측으로 뒷받침한다.
+6. 엔진 MCP나 브라우저 자동화가 있으면 실행, 콘솔 오류 확인, 수정, 재실행을 돈다. 화면은 대상 기기의 뷰포트(웹은 데스크톱 폭 하나와 모바일 폭 하나 이상) 캡처를 기본으로 하고 fullPage 캡처는 보조로 쓴다. 정지 화면은 동작을 증명하지 못하므로 새 단추와 모달은 입력을 주입해 열기, 닫기, 포커스 복귀를 확인하고, 새 이미지는 로드된 뒤 슬롯 경계 안에 들어가는지 확인한다.
 
 ### 2.3 audit
 
@@ -117,6 +121,7 @@ node scripts/project-inventory.mjs <dir> --json
 3. 발견은 다섯 필드로 적는다: 증거(파일·행·관찰), 결과(플레이어에게 무슨 일이 생기는가), 확신도(관찰·추론·미검증), 가장 작은 교정 조치, 검증 방법.
 4. 각 발견에 반례를 한 번 찾는다. 심각도 순으로 정렬하고 미지 항목을 따로 적는다. "알 수 없음"은 "안전함"이 아니다.
 5. UI 감사는 ui-audit.mjs 결과를 증거로 첨부하되, 도구가 잡지 못하는 항목(정보 위계, 첫 화면 가독성, 장르 관습)은 사람이 본 관찰로 채운다.
+6. 설계 문서(기획안, 패치 계획) 검토는 문서를 실제 코드와 데이터에 대조하고 references/process-and-docs.md 4절의 표(사실 대조, 막다른 길, 상한과 하한, 악용 경로, 런타임 제약, 기존 시스템 충돌, 되돌리기)를 모두 거친다.
 
 ## 3. HUD와 메뉴의 기본 예산
 
@@ -143,8 +148,8 @@ UI 요청이면 아래를 기본값으로 적용하고 벗어날 때 이유를 �
 | 도구 | 용도 | 대표 명령 |
 |-|-|-|
 | scripts/project-inventory.mjs | 엔진·버전·플랫폼·UI 표면·문서·현지화·세이브·테스트·CI·접근성·애널리틱스 탐지, 장르 추정, 렌즈 제안 | `node scripts/project-inventory.mjs . --json` |
-| scripts/ui-audit.mjs | HTML/CSS/USS/UXML/TSCN 정적 감사, 11개 코드, HUD 예산 계산 | `node scripts/ui-audit.mjs src/ui --budget 25 --json` |
-| scripts/curve-sim.mjs | 경험치·레벨·경제 곡선 시뮬레이션, WALL/FLAT/INFLATION/STARVATION 플래그 | `node scripts/curve-sim.mjs --model exp --levels 50 --income 30 --sink-base 50` |
+| scripts/ui-audit.mjs | HTML/CSS/USS/UXML/TSCN 정적 감사, 13개 코드, HUD 예산 계산 | `node scripts/ui-audit.mjs src/ui --budget 25 --json` |
+| scripts/curve-sim.mjs | 경험치·레벨·경제 곡선 시뮬레이션, WALL/FLAT/INFLATION/STARVATION 플래그, 환생 회차 시뮬레이션 | `node scripts/curve-sim.mjs --model exp --levels 50 --income 30 --sink-base 50` |
 | scripts/design-card.mjs | 디자인 카드, 원페이지, 전체 GDD 뼈대 생성 (ko, en) | `node scripts/design-card.mjs --title T --genre rpg --size onepage --lang ko` |
 
 상세 옵션과 감사 코드 표는 references/tools.md. 도구 테스트: `node --test scripts/tests/*.test.mjs`.

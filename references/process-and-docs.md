@@ -92,6 +92,18 @@ game-x design 스킬의 7단계를 따른다: 대상 게임과 승인된 방향,
 근거 한계   : 열어 본 파일, 실제 런타임/테스트 근거, 없었던 근거
 ```
 
+설계 문서(기획안, 패치 계획, 콘텐츠 플랜)를 검토할 때는 문서를 실제 코드와 데이터에 대조한다. 문서가 서술한 현재 상태가 틀리면 그 위에 세운 결론도 무너진다. 아래 항목마다 발견을 위 다섯 필드로 적는다. design-card onepage의 시스템 무결성 절이 같은 질문을 설계 단계에서 묻는다.
+
+| 항목 | 확인할 것 |
+|-|-|
+| 사실 대조 | 문서가 인용한 클래스, 테이블, 설정 키, 수치, 파일 경로가 저장소에 실제로 있고 값이 같은가 |
+| 막다른 길 | 들어갈 수는 있으나 나갈 길, 보상, 소모 자원 회수가 없는 상태가 있는가 |
+| 상한과 하한 | 새 통화, 능력치, 보상, 쿨다운에 상한과 하한이 있고 어디서 강제하는가 |
+| 악용 경로 | 반복 수행, 다중 계정, 시계 변경, 접속 끊김과 재접속, 동시 요청으로 보상이 복제되거나 비용이 생략되는가 |
+| 런타임 제약 | 실행 중인 시스템이 할 수 없는 일(전투 중 합류, 오프라인 행동, 지급 롤백)을 전제로 하는가 |
+| 기존 시스템 충돌 | 같은 것을 주는 시스템이 이미 있거나, 기존 규칙(진입 조건, 보상 상한, 등급 제한)과 모순되는가 |
+| 되돌리기 | 출시 후 문제가 생기면 데이터와 지급을 어떻게 되돌리는가 |
+
 요청 문구로 흐름을 고른다: "대시 비용을 얼마로 할까"는 설계, "그 대시 설계로 진행해"는 구현, "대시가 불공정하게 느껴진다, 이유만 말하고 바꾸지 마"는 감사다. 문두의 "아마"는 뒤의 명확한 "구현해"를 취소하지 않는다. 명시적 "수정 금지"는 경계다. 단순한 "계속"은 감사나 설계를 구현으로 바꾸지 않는다. "감사 후 수정"은 읽기 전용 평가를 끝낸 뒤 구현에 들어간다(출처: game-x owner-language-routing, 위 URL).
 
 ## 5. 구현 계약
@@ -192,6 +204,12 @@ GameAnalytics 2025 보고서(11,600개 게임, 2024년 1월 1일부터 12월 31�
 
 Steam: 출시 위시리스트 5,000 미만은 첫 주 판매가 위시리스트의 약 15%, 5,000에서 39,999는 약 20%, 40,000에서 99,999는 약 23%, 100,000 이상은 약 25%다(출처: GameDiscoverCo, https://newsletter.gamediscover.co/p/the-state-of-steam-wishlist-conversions). 리뷰 라벨은 리뷰 50개 이상에서 긍정 비율 80% 이상이면 Very Positive로 바뀌므로 플레이어 1%에 걸린 고칠 수 있는 불만 하나가 상업적으로 크다(출처: https://www.steampageanalyzer.com/blog/steam-review-score-thresholds).
 
+라이브 게임 로드맵은 다음 순서로 세운다. 순서를 바꾸면 유행이 실측을 덮는다.
+1. 개발 기록을 되짚는다: 출시 이후 무엇을 넣고 뺐으며 무엇이 지표를 움직였는가.
+2. 운영 실측을 본다: 이벤트 로그로 퍼널, 콘텐츠별 참여율, 이탈 직전 행동을 구한다(references/playtesting-and-telemetry.md).
+3. 트렌드와 대조한다: 장르의 최근 성공작이 푸는 문제가 2에서 확인한 문제와 같은지 본다. 같지 않으면 유행을 들여오지 않는다.
+4. 3단계로 나눈다: 즉시(우발적 마찰 제거, 버그), 단기(실측 이탈점 보강), 중기(새 루프나 엔드게임). 단계마다 성공 지표와 임계값을 적는다.
+
 A/B 시험: 주 지표를 먼저 정하고, 검정력 0.8 이상으로 변형당 표본을 미리 계산하고, 설치 시 플레이어 단위로 배정해 수명 동안 유지하고, A/A로 파이프라인을 검증한다. D7 시험은 최소 7일과 코호트 창이 필요하므로 중간에 엿보지 않는다(출처: https://www.devtodev.com/education/articles/en/351/a-b-testing-in-liveops). 이벤트 스키마와 개인정보 규칙은 references/playtesting-and-telemetry.md 참조.
 
 ## 12. 출시 체크리스트
@@ -202,6 +220,7 @@ A/B 시험: 주 지표를 먼저 정하고, 검정력 0.8 이상으로 변형당
 
 - 전제: Steam Direct 앱당 100 USD(환급형)로 App ID 발급, 최소 권한 빌드 전용 계정(Edit App Metadata, Publish App Changes To Steam, 출시 시 Manage pricing and discounts 추가), Steamworks SDK의 `tools/ContentBuilder/`.
 - 일정: 상점 심사 약 3에서 5영업일, 공개 희망일 최소 7일 전 제출, 출시 전 Coming Soon 최소 2주, 빌드 계정 이메일이나 전화 변경 시 출시된 앱은 3일 대기.
+- 생성형 AI 공개: Steamworks 콘텐츠 설문의 AI 항목은 플레이어가 받는 콘텐츠를 다룬다. 개발 중 생성해 출시물에 들어간 콘텐츠(Pre-Generated)와 실행 중 생성하는 콘텐츠(Live-Generated)를 나눠 적고, Live-Generated는 불법 콘텐츠를 막는 가드레일을 설명해야 한다. 개발 효율용 도구 사용은 이 항목의 초점이 아니라고 명시돼 있다. Pre-Generated 콘텐츠는 마케팅 자료와 일치해야 한다. 문구가 바뀌어 왔으므로 제출 시점의 원문을 확인한다(출처: https://partner.steamgames.com/doc/gettingstarted/contentsurvey).
 - 규칙: `SetLive`는 beta 브랜치에만 작동하고 `default`는 자동 공개되지 않는다. 사람이 Release App을 눌러야 출시된다. `status = 6`은 권한 부족 또는 빈 `ContentRoot`/`LocalPath`다. Steam Guard 토큰이 담긴 `config.vdf`를 커밋하지 않는다(출처: agas steam-publish, https://github.com/gamedev-skills/awesome-gamedev-agent-skills; https://partner.steamgames.com/doc/sdk/uploading).
 
 ```text
@@ -283,6 +302,7 @@ butler status leafy/my-game
 - [ ] 최소 실험에 관찰 항목, 임계값, 충족 시 결정, 미충족 시 결정, 시간 상자가 모두 있는가
 - [ ] 감사의 모든 발견이 증거, 결과, 확신도, 최소 교정, 검증 방법을 갖추고 반증 탐색 결과를 적었는가
 - [ ] 감사 중 프로젝트 파일, 의존성, 에디터 메타데이터가 바뀌지 않았는가
+- [ ] 설계 문서 검토에서 사실 대조, 막다른 길, 상한과 하한, 악용 경로, 런타임 제약, 기존 시스템 충돌, 되돌리기를 모두 확인했는가
 - [ ] 구현 보고가 PASS/REVISE/BLOCKED와 변경 전후 근거를 포함하는가
 - [ ] 프로토타입에 질문 하나, 시간 상자, 유지·폐기 조건이 있고 `prototypes/` 밖으로 import되지 않는가
 - [ ] Must 항목이 전체 노력의 약 60% 이하인가
@@ -290,6 +310,7 @@ butler status leafy/my-game
 - [ ] Steam 빌드 스크립트가 `Preview "1"`로 먼저 검증되고 `SetLive`가 beta 브랜치만 가리키는가
 - [ ] `config.vdf`와 `BUTLER_API_KEY`가 저장소와 CI 로그에 없는가
 - [ ] 업로드와 공개에 명시 승인이 있는가
+- [ ] Steam 출시물에 생성형 AI 콘텐츠가 있으면 Pre-Generated와 Live-Generated를 나눠 설문에 적고 Live-Generated 가드레일을 설명했는가
 
 ## 출처
 
@@ -315,3 +336,4 @@ butler status leafy/my-game
 - https://www.steampageanalyzer.com/blog/steam-review-score-thresholds
 - https://www.devtodev.com/education/articles/en/351/a-b-testing-in-liveops
 - https://partner.steamgames.com/doc/sdk/uploading
+- https://partner.steamgames.com/doc/gettingstarted/contentsurvey

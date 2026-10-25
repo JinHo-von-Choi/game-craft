@@ -20,7 +20,7 @@ game-craft is an agent skill for game design, game UI, and game UX. It routes a 
 |-|-|
 | references/design-frameworks.md | MDA, DDE, FADT, Schell의 렌즈, Koster, Juul, 플레이어 동기 모델(Bartle, Quantic Foundry, SDT/PENS, 몰입, Lazzaro) |
 | references/loops-progression-economy.md | 코어·메타·매크로 루프, 경험치 곡선 공식, 벽과 평탄 구간, Machinations 노드, 비용 곡선, 밸런스, DDA |
-| references/genre-lenses.md | 로그라이크부터 가챠, 한국 모바일 MMORPG까지 장르 20종의 규칙, HUD 함의, 경제 손잡이, 실패 양상 |
+| references/genre-lenses.md | 로그라이크부터 가챠, 한국 모바일 MMORPG, 익스트랙션, 소셜 협동 파티까지 장르 22종의 규칙, HUD 함의, 경제 손잡이, 실패 양상 |
 | references/level-narrative-systems.md | 레벨 디자인, 내러티브, 절차 생성, 카메라, 세이브, 오디오, 게임 AI, 입력, 매치메이킹 |
 | references/process-and-docs.md | 디자인 카드, 원페이지, 전체 GDD, 설계·구현·검토 보고 계약, 프로토타이핑, 스코프, 리텐션 지표, 출시 점검 |
 | references/ui-hud-principles.md | 다이제틱 분류, 정보 위계, 플레이필드 보호 예산, safe area, 안티패턴, 유명 UI 분석 |
@@ -61,6 +61,7 @@ Claude Code에서 `/game-craft` 로 부르거나, 게임 기획·HUD·메뉴·�
 node scripts/project-inventory.mjs <프로젝트 디렉터리> --json
 node scripts/ui-audit.mjs <UI 파일 또는 디렉터리> --budget 25
 node scripts/curve-sim.mjs --model exp --base 100 --growth 1.15 --levels 50 --income 30 --currency-income 12 --sink-base 50
+node scripts/curve-sim.mjs --model exp --levels 40 --income 30 --income-growth 1.1 --prestige-runs 10 --run-hours 1 --prestige-bonus 0.05
 node scripts/design-card.mjs --title "새 게임" --genre roguelike --platform mobile --size onepage --lang ko
 node --test scripts/tests/*.test.mjs
 ```
@@ -68,9 +69,9 @@ node --test scripts/tests/*.test.mjs
 | 도구 | 용도 |
 |-|-|
 | project-inventory | 엔진과 버전, 플랫폼, UI 표면, 문서, 현지화, 세이브, 테스트, CI, 접근성, 애널리틱스를 탐지하고 참조 문서 렌즈를 제안 |
-| ui-audit | HTML, CSS, USS, UXML, TSCN 파일의 HUD·메뉴 안티패턴 11종을 정적으로 찾음. 절대 픽셀 좌표, 작은 글자, reduced motion 누락, safe area 누락, 포커스 스타일 누락, HUD 면적 초과, 상시 중앙 오버레이, 낮은 대비, 작은 터치 타깃, 포인터 락 미해제, 매 프레임 HUD 폴링 |
-| curve-sim | 경험치·레벨·경제 곡선을 시뮬레이션하고 WALL, FLAT, INFLATION, STARVATION 구간과 곡선 형태를 보고 |
-| design-card | 디자인 카드, 원페이지 설계 문서, 전체 GDD 뼈대를 한국어 또는 영어로 생성 |
+| ui-audit | HTML, CSS, USS, UXML, TSCN 파일의 HUD·메뉴 안티패턴 13종을 정적으로 찾음. 절대 픽셀 좌표, 작은 글자, reduced motion 누락, safe area 누락, 포커스 스타일 누락, HUD 면적 초과, 상시 중앙 오버레이, 낮은 대비, 작은 터치 타깃, 포인터 락 미해제, 매 프레임 HUD 폴링, 동작을 확인할 수 없는 단추, 크기 제약 없는 이미지 |
+| curve-sim | 경험치·레벨·경제 곡선을 시뮬레이션하고 WALL, FLAT, INFLATION, STARVATION 구간과 곡선 형태를 보고. 환생 회차를 돌려 첫 리셋 보상, 리셋 손익, 정체와 급가속 회차를 보고 |
+| design-card | 디자인 카드, 원페이지 설계 문서, 전체 GDD 뼈대를 한국어 또는 영어로 생성. 원페이지 이상에는 상한, 막다른 길, 악용 경로를 묻는 시스템 무결성 절이 붙음 |
 
 세부 옵션과 판정 규칙은 references/tools.md 에 있다.
 
@@ -81,7 +82,7 @@ node --test scripts/tests/*.test.mjs
 ## English summary
 
 - Entry point: SKILL.md routes each request into design, build, or audit, fingerprints the engine (Godot, Unreal, Unity, Bevy, Phaser, PixiJS, three.js, React Three Fiber, LOVE, pygame, Roblox), and opens only the relevant references.
-- References (Korean): design frameworks and player motivation, loops and economy curves, 20 genre lenses, level and narrative systems, documentation process, HUD principles, layout and screen flow, typography and theme, per-engine UI cookbook, browser game UI, UX and game feel, onboarding, accessibility, playtesting and telemetry, monetization ethics and regulation, platform lenses, tooling ecosystem, tool manual, bibliography.
-- Tools (Node.js 18+, no dependencies): project-inventory (engine and lens detection), ui-audit (11 static HUD and menu checks for HTML, CSS, USS, UXML, TSCN), curve-sim (progression and economy curve simulation with wall, flat, inflation, and starvation flags), design-card (design card, one-page doc, or full GDD scaffold in Korean or English).
+- References (Korean): design frameworks and player motivation, loops and economy curves, 22 genre lenses, level and narrative systems, documentation process, HUD principles, layout and screen flow, typography and theme, per-engine UI cookbook, browser game UI, UX and game feel, onboarding, accessibility, playtesting and telemetry, monetization ethics and regulation, platform lenses, tooling ecosystem, tool manual, bibliography.
+- Tools (Node.js 18+, no dependencies): project-inventory (engine and lens detection), ui-audit (13 static HUD and menu checks for HTML, CSS, USS, UXML, TSCN, including controls with no verifiable action and unsized images), curve-sim (progression and economy curve simulation with wall, flat, inflation, and starvation flags, plus prestige run simulation), design-card (design card, one-page doc, or full GDD scaffold in Korean or English).
 - Install: clone and run `./install.sh`, or place the repository as `game-craft` inside your agent's skills directory.
 - License: MIT for original content; see NOTICE.md for the three upstream skill attributions.

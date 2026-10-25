@@ -795,6 +795,15 @@
 - raadvanstate.nl: https://www.raadvanstate.nl/@130206/dwangsom-onterecht-opgelegd-loot-boxes/
 - w3.org: https://www.w3.org/TR/WCAG22/
 - w3.org: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
+- commission.europa.eu (CPC 가상 화폐 원칙, 2025-03-21): https://commission.europa.eu/document/download/8af13e88-6540-436c-b137-9853e7fe866a_en
+- doi.org (Baltzar 외, Mindtrek 2022): https://doi.org/10.1145/3569219.3569335
+- gamedeveloper.com (Math of Idle Games Part III): https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii
+- gameindustrylibrary.com: https://gameindustrylibrary.com/research/shared/6-how-has-the-friendslop-genre-evolved
+- gamereactor.eu (ARC Raiders 판매, 2026-08-17): https://www.gamereactor.eu/arc-raiders-continues-to-provide-growth-for-embark-studios-parent-company-despite-falling-steam-figures-1760553/
+- newsletter.gamediscover.co (설명문 키워드 추이): https://newsletter.gamediscover.co/p/what-game-descriptions-tell-us-about
+- partner.steamgames.com (콘텐츠 설문, 생성형 AI): https://partner.steamgames.com/doc/gettingstarted/contentsurvey
+- technologyquotient.freshfields.com (Digital Fairness Act): https://technologyquotient.freshfields.com/post/102ltio/the-eus-proposed-digital-fairness-act-a-game-developers-guide-to-potential-imp
+- wko.at (DFA 발표 일정, 2026-10): https://www.wko.at/information-consulting/werbung-marktkommunikation/aig-newsletter-5-october-2026
 
 ## 체크리스트
 

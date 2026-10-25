@@ -130,3 +130,20 @@ test('--json output from the CLI parses as valid JSON', async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('guesses extraction and social coop from compound terms but not from a bare "extraction" or "raid"', async () => {
+  const dir = await makeTempDir('inv-genre');
+  try {
+    await writeFile(join(dir, 'README.md'), 'An extraction shooter with proximity chat. Reach the extraction point before the raid timer ends.\n');
+    const inventory = await buildInventory(dir, 20000);
+    const genres = inventory.genreGuess.map((g) => g.genre);
+    assert.ok(genres.includes('extraction'));
+    assert.ok(genres.includes('social coop'));
+
+    await writeFile(join(dir, 'README.md'), 'Data extraction pipeline for raid boss logs.\n');
+    const plain = await buildInventory(dir, 20000);
+    assert.ok(!plain.genreGuess.some((g) => g.genre === 'extraction'));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

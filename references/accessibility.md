@@ -9,6 +9,8 @@ GAG 3단계는 출시 등급(필수, 권장, 선택)의 뼈대, XAG는 수치 �
 
 출처 간 우선순위: 법(미국에서 제공되는 게임의 CVAA 등 대상 관할의 법)과 플랫폼 인증은 협상 불가, 수치가 충돌하면 더 엄격한 값을 채택한다. 예: 콘솔 글꼴은 XAG 26 px와 Amazon 28 px(1080p)가 사실상 같은 권고이므로 28 px를 목표, 26 px를 하한으로 둔다 (출처: GAG font size, https://gameaccessibilityguidelines.com/use-an-easily-readable-default-font-size/). 타이포그래피 세부는 references/ui-typography-and-theme.md 참조.
 
+설정 범주의 근거: 장애가 있는 플레이어 설문(응답 93건)에서 응답자들은 조작, 언어, 게임플레이, 시각, 청각, 보조 기기 설정을 주로 쓰며, 같은 종류의 설정이 더 많은 게임에 있기를 원했다. 저자들은 격차의 원인을 구현 방법을 모르는 것보다 주류 게임의 구현 의지 부족으로 해석했다. 표본이 작은 단일 설문이므로 설정 범주를 정하는 근거로 쓰고 우선순위의 정량 근거로는 쓰지 않는다 (출처: Baltzar, Turunen, Hassan, Mindtrek 2022, https://doi.org/10.1145/3569219.3569335). 설정은 만든 것으로 끝나지 않는다. 설정 화면 진입, 적용 즉시 반영, 재시작 뒤 유지, 기본값 복원을 실제로 확인한다.
+
 ## 2. Game Accessibility Guidelines
 
 ### 2.1 Basic 단계 전체 (원문 항목)
@@ -275,9 +277,12 @@ scripts/ui-audit.mjs는 정적 분석이라 그라디언트, 배경 이미지, �
 | NO_REDUCED_MOTION | `animation`, `transition`이 있는데 파일에 `prefers-reduced-motion`이 없음 | WCAG 2.3.3, XAG 117, 셰이크와 플래시 감소 | Must(웹 빌드), 네이티브는 게임 내 모션 감소 설정으로 대체 |
 | TOUCH_TARGET_SMALL | 터치 맥락(`width=device-width` 뷰포트 메타 또는 `pointer: coarse`)에서 버튼류 선택자의 width, height, min-width, min-height가 44 px 미만 | GAG basic 크고 간격 넓은 대상. WCAG 2.5.8의 24 px는 절대 하한, 스크립트는 44 px 권장값으로 판정 | Must(24 px 미만), Should(24에서 44 px) |
 
+UNVERIFIED_CONTROL(동작을 확인할 수 없는 단추)과 IMG_UNCONSTRAINED(표시 크기 제약이 없는 이미지)는 접근성 기준에 직접 대응하지 않는 기능·배치 검사라 이 표에 넣지 않는다. 다만 누르면 아무 일도 없는 단추는 모든 입력 방식에서 막힘이므로 게임패드와 키보드 왕복 점검 때 함께 확인한다.
+
 ## 체크리스트
 
 - [ ] 16.1 Must ship 항목이 모두 구현되었거나 해당 없음 사유가 기록되었는가
+- [ ] 각 설정의 진입, 즉시 반영, 재시작 뒤 유지, 기본값 복원을 실제로 확인했는가
 - [ ] 게임패드만으로 전체 메뉴를 탐색할 수 있고 모든 화면이 초기 포커스를 갖는가
 - [ ] 기본 글꼴이 플랫폼 하한을 넘고 200 퍼센트까지 확대되는가
 - [ ] 소리만으로 전달되는 정보(발소리 방향, 경고음)에 시각 대체가 있는가
@@ -327,3 +332,4 @@ scripts/ui-audit.mjs는 정적 분석이라 그라디언트, 배경 이미지, �
 - https://testparty.ai/blog/wcag-target-size-guide
 - https://github.com/jonathantneal/postcss-wcag-contrast
 - https://github.com/dequelabs/axe-core
+- https://doi.org/10.1145/3569219.3569335

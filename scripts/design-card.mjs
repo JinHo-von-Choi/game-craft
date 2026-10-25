@@ -232,6 +232,30 @@ const GENRE_HINTS = {
       '주요 마일스톤에서 무과금과 과금 플레이어의 전력 격차는 어느 정도인가?',
     ],
   },
+  extraction: {
+    en: [
+      'What does a player lose on death, and what is the expected value of a raid for a new versus a geared player?',
+      'Can loot be credited twice when a player disconnects, crashes, or extracts at the same moment the raid ends?',
+      'How does a new player learn the map and extraction rules without losing everything in the first raids?',
+    ],
+    ko: [
+      '사망 시 무엇을 잃는가? 신규 플레이어와 장비를 갖춘 플레이어의 레이드 기대 가치는 각각 얼마인가?',
+      '접속 끊김, 크래시, 레이드 종료와 동시에 탈출할 때 전리품이 두 번 지급될 수 있는가?',
+      '신규 플레이어가 첫 레이드들에서 모든 것을 잃지 않고 지도와 탈출 규칙을 익히는 경로는 무엇인가?',
+    ],
+  },
+  'social-coop': {
+    en: [
+      'Which tasks require two or more players at once, and can a group without voice chat still coordinate them?',
+      'What happens to progress, items, and the session when a player leaves mid-run or the host disconnects?',
+      'How long from launch until a group of friends is playing together, including invites and lobby setup?',
+    ],
+    ko: [
+      '동시에 두 명 이상이 필요한 과제는 무엇이며, 음성 채팅이 없는 그룹도 협력할 수 있는가?',
+      '플레이 도중 한 명이 나가거나 호스트 연결이 끊기면 진행, 아이템, 세션은 어떻게 되는가?',
+      '실행부터 친구들이 함께 플레이를 시작하기까지 초대와 로비 구성을 포함해 얼마나 걸리는가?',
+    ],
+  },
 };
 
 const HELP_TEXT = `Usage: node design-card.mjs --title <title> [options]
@@ -260,7 +284,7 @@ Sizes:
            tuning ranges, failure and recovery, feedback, accessibility,
            non-goals, smallest experiment, acceptance evidence.
   onepage  card sections plus pillars, fantasy, verbs, core/meta/macro loop,
-           MDA, difficulty and pacing, scope, open questions.
+           MDA, difficulty and pacing, scope, system integrity, open questions.
   full     onepage sections plus vision, audience and platform, competitive
            references, systems index, progression and economy, content plan,
            UI/UX, audio direction, technical constraints, production,
@@ -673,6 +697,31 @@ function buildSections(spec, options) {
         [L(lang, 'Could have', '있으면 좋음'), fill(undefined, 'could-have items', '있으면 좋은 항목', lang)],
         [L(lang, "Won't have", '하지 않음'), spec.nonGoals && spec.nonGoals.length ? spec.nonGoals.join(', ') : `<${L(lang, "won't-have items", '하지 않을 항목')}>`],
       ],
+    ),
+  });
+
+  sections.push({
+    heading : L(lang, 'System integrity', '시스템 무결성'),
+    body    : L(
+      lang,
+      'Answer each question before sign-off; an unanswered one is an open question.',
+      '승인 전에 각 질문에 답한다. 답하지 못한 질문은 미해결 질문으로 옮긴다.',
+    ) + '\n\n' + L(
+      lang,
+      [
+        '- Caps and floors: which currencies, stats, rewards, and timers have an upper or lower bound, and where is each enforced?',
+        '- Dead ends: can a player enter a state with no exit, no reward, or no way to recover resources spent?',
+        '- Abuse paths: what do repeated actions, multiple accounts, clock changes, or disconnect and reload duplicate or skip?',
+        '- Runtime constraints: what can the running game not do (join mid-combat, act while offline, roll back a purchase)?',
+        '- Conflicts: which existing systems grant the same thing or contradict this rule?',
+      ].join('\n'),
+      [
+        '- 상한과 하한: 어떤 통화, 능력치, 보상, 타이머에 상한이나 하한이 있고 각각 어디서 강제하는가?',
+        '- 막다른 길: 출구, 보상, 소모 자원 회수 수단이 없는 상태에 들어갈 수 있는가?',
+        '- 악용 경로: 반복 행동, 다중 계정, 시계 변경, 접속 끊김과 재접속으로 무엇이 복제되거나 생략되는가?',
+        '- 런타임 제약: 실행 중인 게임이 할 수 없는 일(전투 중 합류, 오프라인 중 행동, 구매 롤백)은 무엇인가?',
+        '- 충돌: 같은 것을 주거나 이 규칙과 모순되는 기존 시스템은 무엇인가?',
+      ].join('\n'),
     ),
   });
 

@@ -101,6 +101,38 @@ max affordable with c        = floor( log_r( c*(r-1) / (b * r^k) + 1 ) )
 
 비용은 지수로, 생산은 선형이나 다항으로 늘고, 지수는 계수와 무관하게 결국 다항을 넘는다. 성장률은 보통 1.07에서 1.15다 (출처: Clicker games architecture, https://medium.com/@tommcfly2025/clicker-games-a-technical-exploration-of-incremental-system-architecture-b6d842e6963e). AdVenture Capitalist Lemonade Stand는 기본 비용 3.738, 성장 1.07, 기본 생산 초당 1.67, 25개와 50개 보유 시 x2 배수를 쓴다. 생성기마다 배수 임계값을 엇갈리게 두면 단계별로 수입을 지배하는 생성기가 바뀌어 중반 결정이 살아 있다. 이 벽에 대한 설계된 답이 프레스티지 리셋이다.
 
+### 3.4 프레스티지(환생) 통화
+
+Pecorella는 환생 통화의 기준 축을 넷으로 나눈다: 회차 최대 획득량, 생애 누적 획득량, 마지막 리셋 이후 획득량, 리셋 이후 구매한 업그레이드 수. 축이 다르면 "언제 리셋할까"의 답이 달라진다 (출처: Math of Idle Games Part III, https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii).
+
+| 게임 | 기준 축 | 공식 | 통화를 두 배로 하려면 |
+|-|-|-|-|
+| Realm Grinder | 회차 최대 획득량 c_M | p = (sqrt(1 + 8 * c_M / 10^12) - 1) / 2 | 직전 회차의 약 4배 |
+| AdVenture Capitalist | 생애 누적 c_L | p = 150 * sqrt(c_L / 10^15) | 약 3배에서 4배 |
+| Cookie Clicker | 생애 누적 c_L | p = cbrt(c_L / 10^12) | 약 8배 |
+| Egg, Inc. | 리셋 이후 c_R | Δp = (c_R / 10^6)^0.14, 회차마다 더함 | 회차 지급량 기준 약 141배(2^(1/0.14)). 원문은 0.14를 1/7로 근사해 128배(2^7)로 설명 |
+
+대부분 로그가 아니라 분수 지수(제곱근, 세제곱근)를 쓴다. 지수 a에서 지급 통화를 두 배로 하려면 기준 획득량이 2^(1/a)배 필요하다(생애 누적·회차 최대 기준은 총 보유량, 리셋 이후 기준은 회차 지급량에 대한 배수). 그래서 a가 작을수록 회차가 길어지고 리셋 판단이 무거워진다.
+
+설계 순서:
+1. 기준 축을 고른다. 생애 누적은 매 회차가 반드시 다음 회차를 돕고, 회차 최대는 "기록을 넘겨야 보상"이라 정체 구간이 생기며, 리셋 이후 기준은 짧은 회차 반복을 장려한다.
+2. 지수 a와 포인트당 보너스 b를 정한다. 첫 회차에서 포인트가 0이면 첫 리셋이 아무것도 주지 않는다.
+3. 회차 길이를 정하고 시뮬레이션한다. 아래 결과는 가설이다. 첫 리셋 시점과 리텐션의 관계는 일반 법칙으로 확인된 것이 아니므로 텔레메트리(첫 리셋 해금, 실행, 다음 접속)로 검증한다.
+
+```
+node scripts/curve-sim.mjs --model exp --base 100 --growth 1.15 --levels 40 --income 30 --income-growth 1.1 --prestige-runs 10 --run-hours 1 --prestige-bonus 0.05 --prestige-exponent 0.5 --prestige-basis lifetime
+```
+
+| 결과 | 의미 | 조정 |
+|-|-|-|
+| NO_FIRST_REWARD | 첫 리셋이 포인트를 주지 않는다 | 회차를 늘리거나 포인트 환산 기준을 낮춘다 |
+| RESET_LOSES | 한 회차 시야에서 리셋 후 한 회차가 리셋하지 않고 한 회차 더 한 것보다 레벨이 낮다. 초반 회차에 나타나는 것은 흔하다. 배율과 gain이 오르는데도 끝까지 이어지면 리셋 보상이 약하다 | 끝까지 이어질 때만 b를 올리거나, 회차를 늘리거나, 리셋 해금을 늦춘다 |
+| DEPTH_STALL 연속 | 리셋해도 이전 최고 레벨을 넘지 못한다. 보너스 성장이 곡선의 벽을 못 넘는다 | a 또는 b를 올리거나 벽 구간에 수입 계단을 넣는다 |
+| FAST_RECOVERY | 이전 최고 레벨을 회차 시간의 --recovery-ratio(기본 10%) 안에 되찾는다. 초반 콘텐츠가 사라진다 | 의도한 가속인지 판단한다. 아니면 b를 낮추거나 다음 층 리셋을 연다 |
+| runsToMax | 상한 레벨 도달 회차와 누적 플레이 시간 | 목표 총 플레이 시간과 비교한다 |
+
+배율은 경험치 수입에만 곱한다. 화폐 경제(--sink-base)와 함께 쓰지 않는다. 장르 규칙과 함정은 references/genre-lenses.md G10.
+
 ## 4. 레벨업 시간 예산, 벽과 평지
 
 시간 예산 식: 레벨 L 체류 시간 = XP(L) / (분당 수입 * 수입 성장^(L-1)). 먼저 목표 총 플레이 시간과 레벨당 중앙값 시간을 정하고, 곡선 계수는 그 뒤에 푼다. scripts/curve-sim.mjs가 이 계산을 수행한다.
@@ -338,6 +370,7 @@ node scripts/design-card.mjs --title "30레벨 장비 싱크 재조정" --genre 
 - 경제 도식에 모든 소스, 싱크, 피드백 루프가 그려져 있는가?
 - 소스 유형과 싱크 유형이 Cook의 짝짓기 규칙을 따르는가?
 - curve-sim 경제 모델에서 INFLATION과 STARVATION 구간이 없는가?
+- 프레스티지가 있으면 기준 축, 지수, 포인트당 보너스가 정해져 있고 curve-sim 환생 모드에서 NO_FIRST_REWARD가 없으며 RESET_LOSES, DEPTH_STALL, FAST_RECOVERY마다 의도 여부를 판정했는가?
 - 모든 아이템과 카드 가격이 비용 곡선(Total Cost = Sum of All Benefits)에서 도출되는가?
 - 버프 전에 보수 행렬로 2차 사용률 변화를 계산했는가?
 - 관측 선택률과 의도 사용률을 비교하는 텔레메트리가 있는가?
@@ -357,6 +390,7 @@ node scripts/design-card.mjs --title "30레벨 장비 싱크 재조정" --genre 
 - https://runescape.wiki/w/Experience
 - https://oldschoolrunescape.fandom.com/wiki/Experience
 - https://www.gamedeveloper.com/design/the-math-of-idle-games-part-i
+- https://www.gamedeveloper.com/design/the-math-of-idle-games-part-iii
 - https://medium.com/@tommcfly2025/clicker-games-a-technical-exploration-of-incremental-system-architecture-b6d842e6963e
 - https://www.gamedeveloper.com/design/the-designer-s-notebook-machinations-a-new-way-to-design-game-mechanics
 - https://machinations.io/

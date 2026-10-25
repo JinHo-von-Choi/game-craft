@@ -61,6 +61,8 @@ const GENRE_KEYWORDS = [
   { genre: 'strategy', terms: ['strategy game', '4x', 'turn-based strategy', 'rts'] },
   { genre: 'racing', terms: ['racing game', 'lap time', 'kart racer'] },
   { genre: 'rhythm', terms: ['rhythm game', 'beatmap', 'note chart'] },
+  { genre: 'extraction', terms: ['extraction shooter', 'extraction point', 'extract point', 'exfil point'] },
+  { genre: 'social coop', terms: ['proximity chat', 'proximity voice', 'online co-op', 'co-op party'] },
 ];
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "game-craft",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agent skill for game design, game UI, and game UX with static UI audit, progression curve simulation, project inventory, and design document scaffolding tools.",
   "type": "module",
   "private": true,

@@ -2,7 +2,8 @@
  * Simulates a progression and economy curve across levels: xp required per
  * level, time to reach each level given an income rate, and optional economy
  * modeling (sink cost versus earned resource) with wall, flat, inflation, and
- * starvation flags plus a front-loaded/even/back-loaded shape rating.
+ * starvation flags plus a front-loaded/even/back-loaded shape rating, and an optional
+ * prestige mode that replays timed runs with a reset multiplier.
  * Author: Choi Jinho
  * Created: 2026-09-11
  */
@@ -22,6 +23,8 @@ export class UsageError extends Error {
 }
 
 const VALID_MODELS = ['linear', 'poly', 'exp', 'log', 'table'];
+const VALID_PRESTIGE_BASES = ['lifetime', 'max', 'run'];
+const PRESTIGE_FLAGS = ['--run-hours', '--prestige-bonus', '--prestige-exponent', '--prestige-basis', '--recovery-ratio'];
 
 const HELP_TEXT = `Usage: node curve-sim.mjs --model <linear|poly|exp|log|table> [options]
 
@@ -53,12 +56,33 @@ Options:
   --csv                       print rows as CSV instead of a markdown table
   --help, -h                 show this help and exit
 
+Prestige (reset) mode, enabled by --prestige-runs:
+  --prestige-runs <n>        number of runs to simulate, integer 1..200
+  --run-hours <h>            play time per run before resetting (default: 2)
+  --prestige-bonus <b>       xp income multiplier added per prestige point (default: 0.02)
+  --prestige-exponent <a>    points = floor((X / xp(1))^a), 0 < a <= 1 (default: 0.5);
+                             doubling the points awarded needs 2^(1/a) times X
+  --prestige-basis <basis>   X is lifetime xp (lifetime), the best single-run xp (max),
+                             or each run's xp with points summed per run (run) (default: lifetime)
+  --recovery-ratio <r>       FAST_RECOVERY threshold as a share of the run, 0 < r < 1 (default: 0.1)
+  The multiplier applies to xp income only, so prestige mode cannot be combined with
+  --sink-base. Each run starts at level 1; reaching level L means completing L-1 rows.
+  Markdown and JSON add the run table; --csv prints the run table only.
+
 Flags per level:
   WALL        minutesToNext / previous minutesToNext >= wall-ratio
   FLAT        after level 5, minutesToNext < 50 percent of the previous level's time
   INFLATION   surplus ratio (earned / sink cost) > 2.0 for 5 consecutive levels,
               where earned = currency income per minute at that level * minutesToNext
   STARVATION  surplus ratio < 0.8 for 5 consecutive levels
+
+Flags per prestige run:
+  DEPTH_STALL     the run fails to pass the previous best level for 2 runs in a row
+                  (below the level cap)
+  FAST_RECOVERY   the previous best level is regained within recovery-ratio of the run
+  RESET_LOSES     over a one-run horizon, resetting reached a lower level than continuing
+                  the previous run for one more run length would have
+Summary: NO_FIRST_REWARD when the first reset grants zero points.
 `;
 
 /**
@@ -94,6 +118,7 @@ export function parseArgs(argv) {
     '--model', '--levels', '--base', '--growth', '--exponent', '--table',
     '--income', '--income-growth', '--currency-income', '--currency-growth',
     '--sink-base', '--sink-growth', '--wall-ratio',
+    '--prestige-runs', ...PRESTIGE_FLAGS,
   ]);
   const booleanFlags = new Set(['--json', '--csv']);
 
@@ -171,12 +196,61 @@ export function parseArgs(argv) {
     throw new UsageError(`--table has fewer entries (${table.length}) than --levels (${levels})`);
   }
 
-  return {
+  const result = {
     model, levels, base, growth, exponent, table,
     income, incomeGrowth, currencyIncome, currencyGrowth, sinkBase, sinkGrowth, wallRatio,
     json: raw['--json'] === true,
     csv:  raw['--csv'] === true,
   };
+
+  const prestige = parsePrestige(raw, numFlag);
+  if (prestige) {
+    if (sinkBase !== undefined) {
+      throw new UsageError('prestige mode cannot be combined with --sink-base');
+    }
+    result.prestige = prestige;
+  }
+  return result;
+}
+
+/**
+ * Builds the prestige config from raw flags, or returns undefined when --prestige-runs is
+ * absent. Prestige-only flags without --prestige-runs are a usage error.
+ */
+function parsePrestige(raw, numFlag) {
+  if (raw['--prestige-runs'] === undefined) {
+    const stray = PRESTIGE_FLAGS.find((flag) => raw[flag] !== undefined);
+    if (stray) {
+      throw new UsageError(`${stray} requires --prestige-runs`);
+    }
+    return undefined;
+  }
+
+  const runs = numFlag('--prestige-runs');
+  if (!Number.isInteger(runs) || runs < 1 || runs > 200) {
+    throw new UsageError(`invalid --prestige-runs: ${raw['--prestige-runs']} (integer 1..200)`);
+  }
+  const runHours = numFlag('--run-hours', 2);
+  if (!Number.isFinite(runHours) || runHours <= 0) {
+    throw new UsageError(`invalid --run-hours: ${runHours} (finite, > 0)`);
+  }
+  const bonus = numFlag('--prestige-bonus', 0.02);
+  if (!Number.isFinite(bonus) || bonus < 0) {
+    throw new UsageError(`invalid --prestige-bonus: ${bonus} (finite, >= 0)`);
+  }
+  const exponent = numFlag('--prestige-exponent', 0.5);
+  if (!Number.isFinite(exponent) || exponent <= 0 || exponent > 1) {
+    throw new UsageError(`invalid --prestige-exponent: ${exponent} (0 < a <= 1)`);
+  }
+  const basis = raw['--prestige-basis'] ?? 'lifetime';
+  if (!VALID_PRESTIGE_BASES.includes(basis)) {
+    throw new UsageError(`invalid --prestige-basis: ${basis}`);
+  }
+  const recoveryRatio = numFlag('--recovery-ratio', 0.1);
+  if (!Number.isFinite(recoveryRatio) || recoveryRatio <= 0 || recoveryRatio >= 1) {
+    throw new UsageError(`invalid --recovery-ratio: ${recoveryRatio} (0 < r < 1)`);
+  }
+  return { runs, runHours, bonus, exponent, basis, recoveryRatio };
 }
 
 /**
@@ -285,7 +359,162 @@ export function simulate(params) {
     curveShape,
   };
 
-  return { model: params.model, params, rows, summary };
+  const result = { model: params.model, params, rows, summary };
+  if (params.prestige) {
+    result.prestige = simulatePrestige(params);
+  }
+  return result;
+}
+
+/**
+ * Plays one run from level 1 with xp income scaled by multiplier for at most budgetMinutes,
+ * using unrounded values. Returns completed rows, xp earned (including partial progress into
+ * the next level), minutes played (less than the budget only when the cap is reached), and
+ * reachedAt[k] = minutes at which level 1 + k was reached. Time comparisons allow a relative
+ * tolerance of 1e-9 so a level finished exactly at the budget counts. overflow is true when
+ * xp, income, or step time stops being finite; the run stops at the last finite level.
+ */
+function playRun(params, multiplier, budgetMinutes) {
+  let minutes   = 0;
+  let xpEarned  = 0;
+  let completed = 0;
+  let overflow  = false;
+  const reachedAt = [0];
+  const tolerance = 1e-9 * Math.max(1, budgetMinutes);
+
+  for (let level = 1; level <= params.levels; level += 1) {
+    const need       = xpToNextAt(params.model, level, params);
+    const xpPerMin   = params.income * Math.pow(params.incomeGrowth, level - 1) * multiplier;
+    const stepMinutes = need / xpPerMin;
+    if (!Number.isFinite(need) || !Number.isFinite(xpPerMin) || !Number.isFinite(stepMinutes)) {
+      overflow = true;
+      break;
+    }
+    if (minutes + stepMinutes > budgetMinutes + tolerance) {
+      xpEarned += (budgetMinutes - minutes) * xpPerMin;
+      minutes   = budgetMinutes;
+      break;
+    }
+    minutes  += stepMinutes;
+    xpEarned += need;
+    completed += 1;
+    reachedAt.push(minutes);
+  }
+
+  return { completed, reachedLevel: completed + 1, xpEarned, minutes, reachedAt, overflow };
+}
+
+/**
+ * Converts an xp quantity into prestige points: floor((xp / xp(1))^exponent).
+ */
+function prestigePoints(xp, scale, exponent) {
+  return Math.floor(Math.pow(xp / scale, exponent));
+}
+
+/**
+ * Simulates repeated runs with resets. Points come from lifetime xp, the best single-run
+ * xp, or the per-run sum, and the next run's xp income multiplier is 1 + bonus * points.
+ * Returns { runs, summary } with per-run flags DEPTH_STALL, FAST_RECOVERY, RESET_LOSES.
+ */
+function simulatePrestige(params) {
+  const cfg           = params.prestige;
+  const budget        = cfg.runHours * 60;
+  const scale         = xpToNextAt(params.model, 1, params);
+  const maxLevel      = params.levels + 1;
+  const runs          = [];
+
+  let multiplier      = 1;
+  let lifetimeXp      = 0;
+  let bestRunXp       = 0;
+  let summedPoints    = 0;
+  let bestLevel       = 1;
+  let prevReached     = null;
+  let prevContinue    = null;
+  let stallStreak     = 0;
+  let playedMinutes   = 0;
+  let runsToMax       = null;
+  let hoursToMax      = null;
+  let firstRunPoints  = null;
+  let overflow        = false;
+
+  for (let run = 1; run <= cfg.runs; run += 1) {
+    const played     = playRun(params, multiplier, budget);
+    const continued  = playRun(params, multiplier, budget * 2);
+    if (played.overflow || continued.overflow) {
+      overflow = true;
+      break;
+    }
+    const reached    = played.reachedLevel;
+    lifetimeXp      += played.xpEarned;
+    bestRunXp        = Math.max(bestRunXp, played.xpEarned);
+    playedMinutes   += played.minutes;
+
+    let points;
+    if (cfg.basis === 'lifetime') {
+      points = prestigePoints(lifetimeXp, scale, cfg.exponent);
+    } else if (cfg.basis === 'max') {
+      points = prestigePoints(bestRunXp, scale, cfg.exponent);
+    } else {
+      summedPoints += prestigePoints(played.xpEarned, scale, cfg.exponent);
+      points = summedPoints;
+    }
+    if (run === 1) firstRunPoints = points;
+
+    const flags = [];
+    let minutesToPrevBest = null;
+    if (run > 1) {
+      if (reached >= bestLevel) minutesToPrevBest = played.reachedAt[bestLevel - 1];
+      if (bestLevel > 1 && minutesToPrevBest !== null && minutesToPrevBest < cfg.recoveryRatio * budget) {
+        flags.push('FAST_RECOVERY');
+      }
+      stallStreak = reached <= bestLevel && reached < maxLevel ? stallStreak + 1 : 0;
+      if (stallStreak >= 2) flags.push('DEPTH_STALL');
+      if (reached < prevContinue) flags.push('RESET_LOSES');
+    }
+
+    runs.push({
+      run,
+      multiplier       : round2(multiplier),
+      reachedLevel     : reached,
+      gain             : prevReached === null ? null : reached - prevReached,
+      minutesPlayed    : round2(played.minutes),
+      minutesToPrevBest: minutesToPrevBest === null ? null : round2(minutesToPrevBest),
+      continueLevel    : continued.reachedLevel,
+      xpEarned         : round2(played.xpEarned),
+      lifetimeXp       : round2(lifetimeXp),
+      points,
+      flags,
+    });
+
+    if (reached === maxLevel && runsToMax === null) {
+      runsToMax  = run;
+      hoursToMax = round2(playedMinutes / 60);
+    }
+    bestLevel    = Math.max(bestLevel, reached);
+    prevReached  = reached;
+    prevContinue = continued.reachedLevel;
+    multiplier   = 1 + cfg.bonus * points;
+    if (!Number.isFinite(multiplier) || !Number.isFinite(lifetimeXp)) {
+      overflow = true;
+      break;
+    }
+  }
+
+  const runsWith = (flag) => runs.filter((r) => r.flags.includes(flag)).map((r) => r.run);
+  return {
+    runs,
+    summary: {
+      maxLevel,
+      runsToMax,
+      hoursToMax,
+      noFirstReward          : firstRunPoints === 0,
+      currencyDoublingFactor : round2(Math.pow(2, 1 / cfg.exponent)),
+      depthStallRuns         : runsWith('DEPTH_STALL'),
+      fastRecoveryRuns       : runsWith('FAST_RECOVERY'),
+      resetLosesRuns         : runsWith('RESET_LOSES'),
+      overflow,
+    },
+  };
 }
 
 /**
@@ -361,13 +590,53 @@ function renderMarkdown(result) {
     `Starvation bands: ${s.starvationBands.map((b) => `${b.start}-${b.end}`).join(', ') || 'none'}`,
     `Curve shape: ${s.curveShape}`,
   ];
+  if (result.prestige) {
+    lines.push('', renderPrestigeMarkdown(result.prestige));
+  }
   return lines.join('\n');
+}
+
+const PRESTIGE_HEADERS = ['run', 'multiplier', 'reachedLevel', 'gain', 'minPlayed', 'minToPrevBest', 'continueLevel', 'xpEarned', 'lifetimeXp', 'points', 'flags'];
+
+/**
+ * Lays out one prestige run as cells in PRESTIGE_HEADERS order, with "-" for empty values.
+ */
+function prestigeCells(r) {
+  const dash = (v) => (v === null ? '-' : v);
+  return [r.run, r.multiplier, r.reachedLevel, dash(r.gain), r.minutesPlayed, dash(r.minutesToPrevBest), r.continueLevel, r.xpEarned, r.lifetimeXp, r.points, r.flags.join(' ')];
+}
+
+/**
+ * Renders the prestige run table and its summary lines as markdown.
+ */
+function renderPrestigeMarkdown(prestige) {
+  const s = prestige.summary;
+  const list = (runs) => runs.join(', ') || 'none';
+  return [
+    'Prestige runs',
+    '',
+    mdTable(PRESTIGE_HEADERS, prestige.runs.map(prestigeCells)),
+    '',
+    `Level cap: ${s.maxLevel}`,
+    `Runs to cap: ${s.runsToMax ?? 'not reached'}${s.hoursToMax === null ? '' : ` (${s.hoursToMax} hours played)`}`,
+    `First reset grants points: ${s.noFirstReward ? 'no (NO_FIRST_REWARD)' : 'yes'}`,
+    `X multiple needed to double points awarded: x${s.currencyDoublingFactor}`,
+    `DEPTH_STALL runs: ${list(s.depthStallRuns)}`,
+    `FAST_RECOVERY runs: ${list(s.fastRecoveryRuns)}`,
+    `RESET_LOSES runs: ${list(s.resetLosesRuns)}`,
+    ...(s.overflow ? ['Stopped early: xp, income, or multiplier stopped being finite; later runs are not simulated'] : []),
+  ].join('\n');
 }
 
 /**
  * Renders the simulation result as CSV text.
  */
 function renderCsv(result) {
+  if (result.prestige) {
+    const lines = [PRESTIGE_HEADERS.join(','), ...result.prestige.runs.map((r) => prestigeCells(r).join(','))];
+    if (result.prestige.summary.overflow) lines.push('# stopped early: xp, income, or multiplier stopped being finite');
+    return lines.join('\n');
+  }
   const hasEconomy = result.params.sinkBase !== undefined;
   const headers = hasEconomy
     ? ['level', 'xpToNext', 'cumulative', 'minToNext', 'cumHours', 'sinkCost', 'earned', 'surplusRatio', 'flags']

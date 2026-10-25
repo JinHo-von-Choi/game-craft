@@ -18,6 +18,11 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test scripts/tests/*.test.mjs
       - run: node scripts/ui-audit.mjs scripts/fixtures/hud-good.html
-      - run: node scripts/ui-audit.mjs scripts/fixtures/hud-bad.html --json > /dev/null || test $? -eq 1
+      - run: |
+          rc=0
+          node scripts/ui-audit.mjs scripts/fixtures/hud-bad.html --json > "$RUNNER_TEMP/hud-bad.json" || rc=$?
+          test "$rc" -eq 1
+          node -e 'const expected = ["ABS_DESIGN_PX", "FONT_TOO_SMALL", "NO_REDUCED_MOTION", "NO_SAFE_AREA", "NO_FOCUS_STYLE", "HUD_COVERAGE_OVER_BUDGET", "CENTER_OVERLAY_PERSISTENT", "LOW_CONTRAST", "TOUCH_TARGET_SMALL", "POINTER_LOCK_UNGATED", "HUD_POLLING", "UNVERIFIED_CONTROL", "IMG_UNCONSTRAINED"]; const got = Object.keys(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).summary); const missing = expected.filter((c) => !got.includes(c)); const extra = got.filter((c) => !expected.includes(c)); if (missing.length || extra.length) { console.error(`missing: ${missing.join(",") || "-"}; unexpected: ${extra.join(",") || "-"}`); process.exit(1); }' "$RUNNER_TEMP/hud-bad.json"
+      - run: node scripts/curve-sim.mjs --model exp --levels 20 --income 30 --prestige-runs 3 --json > /dev/null
       - run: node scripts/curve-sim.mjs --model exp --levels 10 --income 30 --json > /dev/null
       - run: node scripts/design-card.mjs --title CI --size card --lang en > /dev/null

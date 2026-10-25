@@ -88,3 +88,16 @@ test('spec.json values are inserted verbatim via --from', () => {
 test('missing --title without --from throws UsageError', () => {
   assert.throws(() => parseArgs(['--size', 'card']), UsageError);
 });
+
+test('onepage adds a system integrity section, and extraction and social-coop have genre questions', () => {
+  for (const genre of ['extraction', 'social-coop', 'social coop']) {
+    const parsed = parseArgs(['--title', 'Test Game', '--size', 'onepage', '--lang', 'en', '--genre', genre]);
+    const doc = buildDocument(parsed.spec, parsed.options);
+    assert.ok(doc.includes('## System integrity'));
+    assert.ok(doc.includes('Genre-specific questions:'), genre);
+  }
+  const ko = parseArgs(['--title', '테스트', '--size', 'onepage', '--lang', 'ko']);
+  assert.ok(buildDocument(ko.spec, ko.options).includes('## 시스템 무결성'));
+  const card = parseArgs(['--title', 'Test Game', '--size', 'card', '--lang', 'en']);
+  assert.ok(!buildDocument(card.spec, card.options).includes('## System integrity'));
+});

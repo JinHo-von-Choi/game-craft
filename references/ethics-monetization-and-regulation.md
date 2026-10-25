@@ -85,7 +85,7 @@ Skinner의 결과에서 변동비율 강화(예측할 수 없는 횟수 뒤 보�
 | 네덜란드 | 도박청(Kansspelautoriteit) 2018년 4월 기준: 양도 불가 내용물은 합법, 양도 가능 내용물은 불법 도박 | 루트박스 내용물을 거래, 현금화 불가로 설계(2022 판결 이후 보수적 기본값) |
 | 호주 | 2024-09-22부터 유료 루트박스가 있으면 최소 M, 모의 도박이 있으면 R 18+ 분류 (https://www.classification.gov.au/sites/default/files/documents/factsheet-new-mandatory-classifications-for-gambling-like-content-in-video-games.pdf) | 유료 루트박스를 넣으면 목표 등급이 M 이상으로 오르는 것을 전제로 등급 계획 |
 | 브라질 | Lei 15.211/2025(2025-09-17) 제20조: 아동·청소년 대상이거나 이용 가능성이 높은 게임의 루트박스 금지, 2026-03-17 시행 (https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm) | 미성년자가 이용할 수 있는 브라질 출시 빌드에서 유료 루트박스 제거 |
-| EU | CPC 네트워크 게임 내 가상 화폐 핵심 원칙, 2025-03-21 발표 (https://commission.europa.eu/topics/consumers/consumer-rights-and-complaints/enforcement-consumer-protection/coordinated-actions/social-media-online-games-and-search-engines_en) | 가상 화폐 가격 표시와 판매 방식을 원칙 원문과 대조 |
+| EU | CPC 네트워크 게임 내 가상 화폐 핵심 원칙 7개, 2025-03-21 발표 (아래 유럽연합 절). Digital Fairness Act는 2026년 10월 현재 제안 전 | 가상 화폐 옆 실제 화폐 가격, 단일 화폐와 환전 최소화, 판매 가격과 맞는 묶음, 철회권, 아동 지출 기본 차단 |
 | 미국 | FTC 대 Epic Games, 총 5억 2천만 달러 | 구매 확인 분리, 아동 결제 통제, 환불 경로 |
 | 등급 표시 | ESRB, PEGI 2020-04-13 무작위 유료 아이템 라벨 도입 | 스토어 등급 신청 시 무작위 유료 아이템 신고 |
 
@@ -111,6 +111,21 @@ Skinner의 결과에서 변동비율 강화(예측할 수 없는 횟수 뒤 보�
 ### 유럽: 벨기에, 네덜란드, 반대 판례
 
 벨기에 게임위원회는 2018년 Star Wars Battlefront 2, Overwatch, FIFA 18, CS:GO 가운데 3개의 루트박스가 도박법에 저촉된다고 판단하고 면허 없는 유료 루트박스에 형사 소추를 경고했다. 네덜란드 도박청은 2018년 4월 양도 가능성을 기준으로 삼았고 2020년 FIFA Ultimate Team으로 EA에 1,000만 유로를 부과했다 (출처: PC Gamer, https://www.pcgamer.com/belgiums-gambling-commission-rules-against-loot-boxes-in-overwatch-fifa-18-and-csgo/). 벨기에 금지의 실효성을 문제 삼은 연구도 있다 (출처: Collabra, https://online.ucpress.edu/collabra/article/9/1/57641/195100/Breaking-Ban-Belgium-s-Ineffective-Gambling-Law). 네덜란드 EA 처분은 2022년 3월 9일 최고행정법원(Raad van State)이 FIFA 22 팩은 독립된 사행 게임이 아니라고 판단해 취소했으므로 (출처: Raad van State, https://www.raadvanstate.nl/@130206/dwangsom-onterecht-opgelegd-loot-boxes/; Kansspelautoriteit, https://kansspelautoriteit.nl/nieuws/2022/maart/uitspraak-raad-state-fifa-zaak-dwangsom/), 네덜란드는 "양도 가능성"이라는 판단 축만 고정하고 현행 판례는 출시 시점 1차 자료로 확인한다. 오스트리아에서는 2023년 2월 헤르마고르 지방법원이 FIFA 팩을 무허가 도박으로 보고 Sony에 환급을 명했으나 (출처: heise, https://www.heise.de/news/Lootboxen-in-FIFA-Sony-soll-in-Oesterreich-Zahlungen-zurueckerstatten-7536591.html), 대법원(OGH)은 2025년 12월 18일(6 Ob 228/24h) 게임 전체로 볼 때 도박법상 도박이 아니라고 판단했다 (출처: OGH, https://www.ogh.gv.at/entscheidungen/entscheidungen-ogh/handelt-es-sich-bei-lootboxen-in-videospielen-um-gluecksspiel/). 유럽의 입장은 통일되어 있지 않고, 관할별 차이는 영구적이라고 가정한다.
+
+### 유럽연합: CPC 가상 화폐 원칙과 Digital Fairness Act
+
+EU 소비자보호협력(CPC) 네트워크는 2025년 3월 21일 게임 내 가상 화폐 핵심 원칙 7개를 냈다. 법적 구속력은 없지만 불공정 상거래 지침(UCPD), 소비자 권리 지침(CRD), 불공정 약관 지침(UCTD)의 해석으로 제시됐다 (출처: CPC Network, https://commission.europa.eu/document/download/8af13e88-6540-436c-b137-9853e7fe866a_en).
+1. 가상 화폐와 그것으로 사는 콘텐츠의 실제 화폐 가격을 분명하고 눈에 띄게 표시한다. 가격은 수량 할인이나 프로모션을 적용하지 않은 전액 기준이다.
+2. 여러 가상 화폐를 섞어 팔거나 구매 전에 화폐를 여러 번 환전하게 만들어 비용을 흐리지 않는다.
+3. 필요한 콘텐츠 가격과 맞지 않는 묶음만 팔아 원치 않는 잔여 화폐를 사게 만들지 않는다. 구매 수량을 고를 수 있게 한다.
+4. 구매 전에 주요 특성, 판매자 정보, 실제 화폐 가격, 철회권, 결제와 전달 방법을 알린다.
+5. 철회권을 존중한다. 미사용 가상 화폐는 14일 안에 철회할 수 있다. 디지털 콘텐츠의 철회권 포기는 구매 클릭과 분리된 명시적 동의가 있어야 한다.
+6. 약관은 쉬운 말로 쓰고, 구매한 콘텐츠나 화폐 가치를 일방적으로 바꾸거나 이의 제기 없이 계정을 막는 조항을 두지 않는다.
+7. 성인 전용이 아닌 게임은 상당수 이용자가 18세 미만이라고 가정한다. 아동에게 직접 구매를 권하지 않고, 보호자 통제와 실제 화폐 지출 기본 차단 같은 기본값을 둔다. 고액 지출자(whale)를 겨냥한 사업 모델은 더 엄격한 기준으로 평가된다.
+
+설계 귀결: 상점 화면의 모든 가상 화폐 가격 옆에 실제 화폐 환산가를 두고, 화폐 종류와 환전 단계를 줄이고, 묶음 단위를 판매 가격과 맞춘다.
+
+Digital Fairness Act(DFA)는 다크 패턴, 중독성 설계, 게임 내 가상 화폐, 미성년자 대상 루트박스를 다룰 것으로 보도된 EU 입법 제안이다. 2026년 10월 현재 집행위원회 제안 전이며 2026년 4분기 발표가 예정돼 있다. 구체 의무(가상 화폐의 실가 표시 의무화, 아동 게임에서 특정 기능의 기본 비활성 또는 금지)는 검토 중이라는 보도이고 법적 형태도 확정되지 않았다 (출처: Freshfields, https://technologyquotient.freshfields.com/post/102ltio/the-eus-proposed-digital-fairness-act-a-game-developers-guide-to-potential-imp; WKO AIG Newsletter 2026-10, https://www.wko.at/information-consulting/werbung-marktkommunikation/aig-newsletter-5-october-2026). 제안이 나오면 원문으로 이 절을 갱신하고, 그 전에는 CPC 원칙을 EU 출시의 기준선으로 쓴다.
 
 ### 미국: FTC 대 Epic Games
 
@@ -169,6 +184,7 @@ UI 규칙으로 옮기면:
 | 미국 | 구매 확인이 분리되어 있고 환불 경로가 구매만큼 쉬운가 | FTC 대 Epic |
 | 북미, 유럽 | ESRB, PEGI 신청 시 무작위 유료 아이템을 신고했는가 | ESRB, PEGI 2020 라벨 |
 | EU | 분석과 광고 동의가 분리되고, 연령 동의 흐름이 회원국별인가 | GDPR, GDPR-K |
+| EU | 가상 화폐 가격 옆에 실제 화폐 환산가가 있고, 환전 단계와 잔여 화폐 묶음이 없으며, 미사용 화폐 14일 철회가 가능한가 | CPC 가상 화폐 원칙 2025 |
 
 시장이 둘 이상이면 가장 엄격한 규칙을 전 지역 기본값으로 삼고, 완화는 지역별 예외로 둔다. 법률 해석이 필요한 결정은 이 표로 끝내지 않고 해당 관할 자문을 받는다.
 
@@ -191,6 +207,7 @@ UI 규칙으로 옮기면:
 - 세트 완성형 추첨 보상이 없는가.
 - 목표 시장별 등급 신청에 무작위 유료 아이템이 신고되었는가.
 - 가격과 확률이 A/B 실험 대상에서 제외되어 있는가.
+- EU 출시 시 가상 화폐가 한 종류로 단순하고 구매 전 환전을 여러 번 요구하지 않는가.
 
 ## 출처
 
@@ -235,3 +252,6 @@ UI 규칙으로 옮기면:
 - https://www.korea.kr/news/pressReleaseView.do?newsId=156467771
 - https://en.wikipedia.org/wiki/Shutdown_law
 - https://www.koreaherald.com/article/2677962
+- https://commission.europa.eu/document/download/8af13e88-6540-436c-b137-9853e7fe866a_en
+- https://technologyquotient.freshfields.com/post/102ltio/the-eus-proposed-digital-fairness-act-a-game-developers-guide-to-potential-imp
+- https://www.wko.at/information-consulting/werbung-marktkommunikation/aig-newsletter-5-october-2026

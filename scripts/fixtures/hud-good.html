@@ -63,6 +63,7 @@
 <div class="spinner"></div>
 <div class="modal" role="dialog">Paused</div>
 <button class="btn" role="button">Jump</button>
+<img class="relic-icon" src="relic.png" alt="Relic" width="44" height="44">
 <canvas id="game" tabindex="0"></canvas>
 <script>
 const canvas = document.getElementById('game');
@@ -76,6 +77,10 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     document.exitPointerLock();
   }
+});
+
+document.querySelector('.btn').addEventListener('click', () => {
+  document.dispatchEvent(new CustomEvent('jump'));
 });
 
 document.addEventListener('hp-changed', (event) => {

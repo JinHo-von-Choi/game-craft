@@ -1,12 +1,12 @@
 ---
 name: game-craft
-description: "게임 설계·개발·UI·UX 전역 스킬. 게임 기획(코어 루프, 진행·경제 곡선, 장르 규칙, GDD·디자인 카드), 게임 UI(HUD, 메뉴, 오버레이, 앵커·스케일링·세이프 에어리어, 포커스 내비게이션, 타이포그래피), 게임 UX(온보딩, 게임 필, 접근성, 플레이테스트, 텔레메트리), 엔진별 UI 구현(Unity, Godot, Unreal, Phaser, PixiJS, three.js, R3F, Bevy, Roblox), 플랫폼 제약(모바일, 콘솔, Steam Deck, VR, 웹), 수익화 윤리와 규제(확률형 아이템 고지, 루트박스)를 다룬다. 트리거: 게임 만들어, 게임 기획, HUD, 헬스바, 메인 메뉴, 일시정지, 설정 화면, 인벤토리 UI, 세이프 에어리어, 게임패드 내비게이션, 코어 루프, 레벨 디자인, 밸런스, 경험치 곡선, 경제 설계, 가챠, 온보딩, 튜토리얼, 게임 필, 주스, 플레이테스트, 리텐션, 게임 접근성, game design, game UI, game UX, GDD, roguelike, RPG, platformer, Unity UI Toolkit, Godot Control, UMG, Phaser, three.js game."
-version: 1.1.0
+description: "게임 설계·개발·UI·UX 전역 스킬. 게임 기획(코어 루프, 진행·경제 곡선, 장르 규칙, GDD·디자인 카드, 명작 설계 사례), 게임 UI(HUD, 메뉴, 오버레이, 앵커·스케일링·세이프 에어리어, 포커스 내비게이션, 타이포그래피), 게임 UX(온보딩, 게임 필, 접근성, 플레이테스트, 텔레메트리), 엔진별 UI 구현(Unity, Godot, Unreal, Phaser, PixiJS, three.js, R3F, Bevy, Roblox), 플랫폼 제약(모바일, 콘솔, Steam Deck, VR, 웹), AI NPC(자율성 스펙트럼, LLM 동료, InZOI·PUBG Ally 사례), 수익화 윤리와 규제(확률형 아이템 고지, 루트박스)를 다룬다. 트리거: 게임 만들어, 게임 기획, HUD, 헬스바, 메인 메뉴, 일시정지, 설정 화면, 인벤토리 UI, 세이프 에어리어, 게임패드 내비게이션, 코어 루프, 레벨 디자인, 밸런스, 경험치 곡선, 경제 설계, 가챠, 온보딩, 튜토리얼, 게임 필, 주스, 플레이테스트, 리텐션, 게임 접근성, 명작 사례, LLM NPC, AI 동료, game design, game UI, game UX, GDD, roguelike, RPG, platformer, Unity UI Toolkit, Godot Control, UMG, Phaser, three.js game."
+version: 1.2.0
 ---
 
 # game-craft
 
-게임을 설계하고(design), 만들고(build), 검토하는(audit) 작업의 단일 진입점이며, 참조 문서 19편과 도구 4종으로 이루어진다. 상류 스킬(openai/plugins game-studio, awesome-gamedev-agent-skills(이하 agas), kalelooz/game-x)과 문헌의 출처, 라이선스는 NOTICE.md 와 references/sources-and-bibliography.md 에 있다.
+게임을 설계하고(design), 만들고(build), 검토하는(audit) 작업의 단일 진입점이며, 참조 문서 21편과 도구 4종으로 이루어진다. 상류 스킬(openai/plugins game-studio, awesome-gamedev-agent-skills(이하 agas), kalelooz/game-x)과 문헌의 출처, 라이선스는 NOTICE.md 와 references/sources-and-bibliography.md 에 있다.
 
 ## 0. 작업 원칙
 
@@ -47,7 +47,9 @@ node scripts/project-inventory.mjs <dir> --json
 | 재미, 동기, 플레이어 유형, MDA, 렌즈, 몰입 | references/design-frameworks.md |
 | 코어 루프, 진행, 경험치, 레벨 곡선, 경제, 인플레이션, 밸런스, 난이도 | references/loops-progression-economy.md |
 | 로그라이크, RPG, 플랫포머, 퍼즐, FPS, 카드, 타워디펜스, 서바이벌, 비주얼노벨, 방치형, 4X, MOBA, 배틀로얄, 리듬, 메트로배니아, 소울라이크, 가챠, 익스트랙션, 협동 파티 | references/genre-lenses.md |
+| 명작, GOAT, 레퍼런스, 사례, Blue Prince, PEAK, Hades, Outer Wilds, Tunic, Obra Dinn, Clair Obscur | references/goat-hard-cases.md |
 | 레벨, 스테이지, 내러티브, 대화, 절차 생성, 세이브, 카메라, 오디오, AI, 입력, 매치메이킹 | references/level-narrative-systems.md |
+| LLM NPC, AI 동료, NPC 자율성, 대화형 캐릭터, InZOI, PUBG Ally, SLM, 적 AI | references/ai-npcs.md |
 | 기획서, GDD, 디자인 카드, 원페이지, 프로토타입, 스코프, 마일스톤, 출시, 라이브 운영 KPI | references/process-and-docs.md |
 | HUD, 오버레이, 미니맵, 체력바, 조준점, 다이제틱, 플레이필드 보호, safe area | references/ui-hud-principles.md |
 | 앵커, 컨테이너, 해상도, 종횡비, 스케일링, 포커스, 게임패드 메뉴, 화면 스택, 설정 메뉴 | references/ui-layout-and-screens.md |

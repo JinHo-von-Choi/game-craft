@@ -1,15 +1,15 @@
 # game-craft
 
-게임 설계, 게임 UI, 게임 UX를 한 곳에서 다루는 에이전트 스킬이다. Claude Code, Codex, 그 밖의 SKILL.md 호환 에이전트에서 쓴다. 요청을 design(설계), build(구현), audit(검토) 세 워크플로로 나누고, 프로젝트의 엔진과 플랫폼을 판별한 뒤 필요한 참조 문서만 연다. 참조 문서 19편과 실행 도구 4종이 들어 있다.
+게임 설계, 게임 UI, 게임 UX를 한 곳에서 다루는 에이전트 스킬이다. Claude Code, Codex, 그 밖의 SKILL.md 호환 에이전트에서 쓴다. 요청을 design(설계), build(구현), audit(검토) 세 워크플로로 나누고, 프로젝트의 엔진과 플랫폼을 판별한 뒤 필요한 참조 문서만 연다. 참조 문서 21편과 실행 도구 4종이 들어 있다.
 
-game-craft is an agent skill for game design, game UI, and game UX. It routes a request into one of three workflows (design, build, audit), detects the project's engine and platform, and loads only the reference documents that matter. It ships 19 Korean-language reference documents and 4 runnable Node.js tools. An English summary is at the end of this file.
+game-craft is an agent skill for game design, game UI, and game UX. It routes a request into one of three workflows (design, build, audit), detects the project's engine and platform, and loads only the reference documents that matter. It ships 21 Korean-language reference documents and 4 runnable Node.js tools. An English summary is at the end of this file.
 
 ## 구성
 
 | 경로 | 내용 |
 |-|-|
 | SKILL.md | 진입점. 작업 원칙, 라우팅 절차, 워크플로별 절차, HUD 기본 예산, 보고 형식 |
-| references/ | 참조 문서 19편 (아래 목록) |
+| references/ | 참조 문서 21편 (아래 목록) |
 | scripts/ | 도구 4종과 테스트, 대조군 픽스처 |
 | agents/openai.yaml | Codex 표시 정보 |
 | NOTICE.md | 참고한 공개 스킬 3종의 라이선스 고지 |
@@ -21,7 +21,9 @@ game-craft is an agent skill for game design, game UI, and game UX. It routes a 
 | references/design-frameworks.md | MDA, DDE, FADT, Schell의 렌즈, Koster, Juul, 플레이어 동기 모델(Bartle, Quantic Foundry, SDT/PENS, 몰입, Lazzaro) |
 | references/loops-progression-economy.md | 코어·메타·매크로 루프, 경험치 곡선 공식, 벽과 평탄 구간, Machinations 노드, 비용 곡선, 밸런스, DDA |
 | references/genre-lenses.md | 로그라이크부터 가챠, 한국 모바일 MMORPG, 익스트랙션, 소셜 협동 파티까지 장르 22종의 규칙, HUD 함의, 경제 손잡이, 실패 양상 |
+| references/goat-hard-cases.md | Blue Prince, PEAK, Clair Obscur, Outer Wilds, Hades, Tunic, Obra Dinn 7개 사례의 설계 분해와 프로젝트 이식 절차 |
 | references/level-narrative-systems.md | 레벨 디자인, 내러티브, 절차 생성, 카메라, 세이브, 오디오, 게임 AI, 입력, 매치메이킹 |
+| references/ai-npcs.md | NPC 자율성 스펙트럼, LLM NPC 가드레일(비용·지연·검증·아동), InZOI Smart Zoi, PUBG Ally, 연구 동향 |
 | references/process-and-docs.md | 디자인 카드, 원페이지, 전체 GDD, 설계·구현·검토 보고 계약, 프로토타이핑, 스코프, 리텐션 지표, 출시 점검 |
 | references/ui-hud-principles.md | 다이제틱 분류, 정보 위계, 플레이필드 보호 예산, safe area, 안티패턴, 유명 UI 분석 |
 | references/ui-layout-and-screens.md | 앵커와 컨테이너, 참조 해상도 스케일링, 포커스 내비게이션, 화면 스택, 이벤트 기반 HUD, 설정 메뉴 표준 |
@@ -82,7 +84,7 @@ node --test scripts/tests/*.test.mjs
 ## English summary
 
 - Entry point: SKILL.md routes each request into design, build, or audit, fingerprints the engine (Godot, Unreal, Unity, Bevy, Phaser, PixiJS, three.js, React Three Fiber, LOVE, pygame, Roblox), and opens only the relevant references.
-- References (Korean): design frameworks and player motivation, loops and economy curves, 22 genre lenses, level and narrative systems, documentation process, HUD principles, layout and screen flow, typography and theme, per-engine UI cookbook, browser game UI, UX and game feel, onboarding, accessibility, playtesting and telemetry, monetization ethics and regulation, platform lenses, tooling ecosystem, tool manual, bibliography.
+- References (Korean): design frameworks and player motivation, loops and economy curves, 22 genre lenses, GOAT case studies, level and narrative systems, AI NPC design, documentation process, HUD principles, layout and screen flow, typography and theme, per-engine UI cookbook, browser game UI, UX and game feel, onboarding, accessibility, playtesting and telemetry, monetization ethics and regulation, platform lenses, tooling ecosystem, tool manual, bibliography.
 - Tools (Node.js 18+, no dependencies): project-inventory (engine and lens detection), ui-audit (13 static HUD and menu checks for HTML, CSS, USS, UXML, TSCN, including controls with no verifiable action and unsized images), curve-sim (progression and economy curve simulation with wall, flat, inflation, and starvation flags, plus prestige run simulation), design-card (design card, one-page doc, or full GDD scaffold in Korean or English).
 - Install: clone and run `./install.sh`, or place the repository as `game-craft` inside your agent's skills directory.
 - License: MIT for original content; see NOTICE.md for the three upstream skill attributions.

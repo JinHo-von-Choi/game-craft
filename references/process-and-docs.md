@@ -152,6 +152,8 @@ MoSCoW(Must, Should, Could, Won't this time)는 Oracle의 Dai Clegg가 만들었
 
 마감 압박 시 기능 선별 3문항: 코어 루프가 그것 없이 작동하는가(그렇다면 MVP가 아니다), 플레이어가 없는 걸 알아채는가(아니면 삭제), 30분 미만 작업인가(아니면 출시 버퍼 이후로 미룬다). 기본 답은 CUT이다(출처: agas game-jam, 위 URL).
 
+범위 결정의 실전 예: 협동 등반 게임 PEAK는 소규모 팀이 수개월 만에 완성한 하나의 정체성을 팔아 스팀 1,100만 부를 팔았다. 출시 전까지 재미만 확인하고 마케팅은 그 뒤에 했으며, "그래프가 계속 올라가야 한다"는 서비스형 로드맵을 거부하고 계획한 콘텐츠에서 끝냈다. 범위를 줄이는 것이 성장을 포기하는 것이 아니라, 완성도와 다음 프로젝트로 이어지는 선택이었다 (출처: references/goat-hard-cases.md 2절).
+
 ## 8. 플레이테스트 주도 반복
 
 Valve Half-Life 2 cabal 규칙 두 가지: 이야기, 아트, 메커닉의 제약을 먼저 정하고 그 안에서 자유롭게 실험한다. 설계 논쟁의 판정자는 의견도 연공도 아닌 플레이테스트다(출처: Valve cabal, https://www.gamedevs.org/uploads/valve-design-process-for-creating-half-life2.ppt).

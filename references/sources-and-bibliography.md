@@ -764,10 +764,15 @@
 
 ### 참조 문서 본문에서 추가로 인용한 자료
 
+- arxiv.org (PUBG Ally 논문): https://arxiv.org/abs/2609.29837
+- arxiv.org (MATE): https://arxiv.org/abs/2610.06025
+- arxiv.org (Blue Prince): https://arxiv.org/abs/2610.21233
+- arxiv.org (Gemini Minecraft): https://arxiv.org/abs/2610.22319
 - classification.gov.au: https://www.classification.gov.au/sites/default/files/documents/factsheet-new-mandatory-classifications-for-gambling-like-content-in-video-games.pdf
 - commission.europa.eu: https://commission.europa.eu/topics/consumers/consumer-rights-and-complaints/enforcement-consumer-protection/coordinated-actions/social-media-online-games-and-search-engines_en
 - developer.apple.com: https://developer.apple.com/design/human-interface-guidelines/accessibility
 - developer.apple.com: https://developer.apple.com/design/human-interface-guidelines/typography
+- developer.nvidia.com (PUBG Ally): https://developer.nvidia.com/blog/how-krafton-built-pubg-ally-a-co-playable-character-powered-by-nvidia-ace
 - docs.godotengine.org: https://docs.godotengine.org/en/stable/tutorials/ui/gui_navigation.html
 - docs.godotengine.org: https://docs.godotengine.org/en/stable/tutorials/ui/gui_using_theme_editor.html
 - docs.unity3d.com: https://docs.unity3d.com/6000.3/Documentation/Manual/sprite/9-slice/9-slicing.html
@@ -778,21 +783,35 @@
 - eur-lex.europa.eu: https://eur-lex.europa.eu/eli/dir/2019/2161/oj/eng)에서
 - eur-lex.europa.eu: https://eur-lex.europa.eu/eli/dir/2019/2161/oj/eng)에서는
 - ftc.gov: https://www.ftc.gov/news-events/news/press-releases/2025/01/ftc-finalizes-changes-childrens-privacy-rule-limiting-companies-ability-monetize-kids-data
+- gamedeveloper.com (Outer Wilds show don't tell): https://www.gamedeveloper.com/business/explaining-the-value-of-show-don-t-tell-storytelling-in-i-outer-wilds-i-
+- gamedeveloper.com (Clair Obscur Unreal Blueprints): https://www.gamedeveloper.com/programming/clair-obscur-expedition-33-was-built-95-percent-with-unreal-blueprints
 - gameaudiopodcast.com: http://gameaudiopodcast.com/ASWG-R001.pdf
+- gdcvault.com (Hades GDC 2021): https://gdcvault.com/play/1027149/Breathing-Life-into-Greek-Myth
+- gamesradar.com (PEAK 1100만 부): https://www.gamesradar.com/games/co-op/after-a-few-months-of-work-led-to-11-million-copies-sold-on-steam-peak-devs-embrace-what-many-companies-refuse-to-learn-were-not-going-to-continually-have-a-graph-go-up
 - github.com: https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs
 - gov.uk: https://www.gov.uk/government/news/whats-changing-for-children-on-social-media-from-25-july-2025
 - heise.de: https://www.heise.de/news/Lootboxen-in-FIFA-Sony-soll-in-Oesterreich-Zahlungen-zurueckerstatten-7536591.html
 - kansspelautoriteit.nl: https://kansspelautoriteit.nl/nieuws/2022/maart/uitspraak-raad-state-fifa-zaak-dwangsom/
+- kokutech.com (Obra Dinn): https://www.kokutech.com/blog/gamedev/design-patterns/unique-mechanics/return-of-the-obra-dinn
 - korea.kr: https://www.korea.kr/news/pressReleaseView.do?newsId=156467771
+- krafton.ai (PUBG Ally Nemotron): https://www.krafton.ai/blog/pubg_ally_nemotron/
+- landfall.se (PEAK): https://landfall.se/peak
 - lawtimes.co.kr: https://www.lawtimes.co.kr/news/articleView.html?idxno=210245
 - m3.material.io: https://m3.material.io/styles/motion/overview/how-it-works)를
+- media.gdcvault.com (Beachum Outer Wilds PDF): https://media.gdcvault.com/GDC+2021/beachum_gdc_2021%281%29.pdf
 - nvidia.com: https://www.nvidia.com/en-us/geforce/technologies/reflex/
 - ogh.gv.at: https://www.ogh.gv.at/entscheidungen/entscheidungen-ogh/handelt-es-sich-bei-lootboxen-in-videospielen-um-gluecksspiel/
 - partner.steamgames.com: https://partner.steamgames.com/doc/sdk/uploading
 - partnerhelp.netflixstudios.com: https://partnerhelp.netflixstudios.com/hc/en-us/articles/216001127-Korean-Timed-Text-Style-Guide
+- pcgamer.com (Hades 얼리 억세스): https://www.pcgamer.com/a-journey-through-early-access-helped-make-hades-a-masterpiece/
+- pcgamer.com (InZOI Smart Zoi 발표): https://www.pcgamer.com/games/life-sim/inzoi-is-creating-a-newfangled-life-sim-npc-that-can-grow-and-develop-its-own-personality-with-nvidias-ai-tech
+- pcgamer.com (InZOI 라이브 데모 평가): https://www.pcgamer.com/games/life-sim/inzois-smart-zoi-ai-system-sounds-great-on-paper-but-seeing-it-in-a-live-demo-didnt-exactly-wow-me
 - planalto.gov.br: https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm
 - pocketgamer.biz: https://www.pocketgamer.biz/news/78356/ea-loot-box-fine-overturned/
+- puzzlebyrinth.com (인게임 노트북): https://puzzlebyrinth.com/en/articles/in-game-notebook-design
 - raadvanstate.nl: https://www.raadvanstate.nl/@130206/dwangsom-onterecht-opgelegd-loot-boxes/
+- slantmagazine.com (Blue Prince 리뷰): https://www.slantmagazine.com/games/blue-prince-review
+- unrealengine.com (Clair Obscur 인터뷰): https://www.unrealengine.com/developer-interviews/clair-obscur-expedition-33-autonomy-creativity-and-community-key-to-sandfall-interactives-success
 - w3.org: https://www.w3.org/TR/WCAG22/
 - w3.org: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html
 - commission.europa.eu (CPC 가상 화폐 원칙, 2025-03-21): https://commission.europa.eu/document/download/8af13e88-6540-436c-b137-9853e7fe866a_en

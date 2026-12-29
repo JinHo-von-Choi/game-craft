@@ -1,6 +1,6 @@
 # game-craft
 
-게임 설계, 게임 UI, 게임 UX를 한 곳에서 다루는 에이전트 스킬이다. Claude Code, Codex, 그 밖의 SKILL.md 호환 에이전트에서 쓴다. 요청을 design(설계), build(구현), audit(검토) 세 워크플로로 나누고, 프로젝트의 엔진과 플랫폼을 판별한 뒤 필요한 참조 문서만 연다. 참조 문서 22편과 실행 도구 4종이 들어 있다.
+게임 설계, 게임 UI, 게임 UX를 한 곳에서 다루는 에이전트 스킬이다. Claude Code, Codex, mcode, Antigravity(Gemini) 등 Agent Skills(`SKILL.md`) 호환 에이전트에서 쓴다. 요청을 design(설계), build(구현), audit(검토) 세 워크플로로 나누고, 프로젝트의 엔진과 플랫폼을 판별한 뒤 필요한 참조 문서만 연다. 참조 문서 22편(100줄 초과 문서는 상단 목차 제공)과 오프라인·무의존성 실행 도구 4종이 들어 있다.
 
 game-craft is an agent skill for game design, game UI, and game UX. It routes a request into one of three workflows (design, build, audit), detects the project's engine and platform, and loads only the reference documents that matter. It ships 22 Korean-language reference documents and 4 runnable Node.js tools. An English summary is at the end of this file.
 
@@ -48,11 +48,17 @@ Node.js 18 이상이 필요하다. 저장소를 받아 에이전트의 스킬 �
 ```
 git clone https://github.com/JinHo-von-Choi/game-craft.git
 cd game-craft
-./install.sh            # ~/.claude/skills, ~/.codex/skills, ~/.agents/skills 에 심볼릭 링크
+./install.sh            # ~/.claude/skills, ~/.codex/skills, ~/.minimax/skills, ~/.gemini/config/skills 에 심볼릭 링크
 ./install.sh --copy     # 링크 대신 복사
 ```
 
-수동으로 연결하려면 스킬 디렉터리 아래에 `game-craft` 이름으로 이 저장소를 두면 된다. Claude Code는 `~/.claude/skills/game-craft/SKILL.md`, Codex는 `~/.codex/skills/game-craft/SKILL.md` 를 읽는다.
+수동으로 연결하려면 스킬 디렉터리 아래에 `game-craft` 이름으로 이 저장소를 두면 된다. Claude Code는 `~/.claude/skills/game-craft/SKILL.md`, Codex는 `~/.codex/skills/game-craft/SKILL.md`, mcode는 `~/.minimax/skills/game-craft/SKILL.md`, Antigravity/Gemini는 `~/.gemini/config/skills/game-craft/SKILL.md` 를 읽는다.
+
+## 보안과 실행 경계
+
+- 외부 npm 패키지 의존성과 라이프사이클 훅(`postinstall` 등)이 없다.
+- `scripts/*.mjs`는 외부 네트워크 통신과 셸 실행이 없는 로컬 오프라인 도구이며, `ui-audit.mjs`는 감사 대상 루트 밖의 상위 경로(`..`)나 심볼릭 링크를 따라 파일을 읽지 않는다.
+- `SKILL.md`에 자동 셸 실행 구문(`!`command``)을 넣지 않는다. 외부 저장소 파일이나 `gameref` 조회 결과는 신뢰할 수 없는 데이터로 취급한다.
 
 ## 사용
 

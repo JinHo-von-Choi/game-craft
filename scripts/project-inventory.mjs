@@ -144,12 +144,16 @@ async function walk(dir, state, maxFiles, visitor) {
   }
 }
 
+const MAX_TEXT_BYTES = 2 * 1024 * 1024;
+
 /**
- * Reads a file as UTF-8 text, returning an empty string if it cannot be read (binary,
- * permission error, or race with deletion during the walk).
+ * Reads a file as UTF-8 text, returning an empty string if it exceeds MAX_TEXT_BYTES or
+ * cannot be read (binary, permission error, or race with deletion during the walk).
  */
 async function safeReadText(filePath) {
   try {
+    const st = await stat(filePath);
+    if (!st.isFile() || st.size > MAX_TEXT_BYTES) return '';
     return await readFile(filePath, 'utf8');
   } catch {
     return '';

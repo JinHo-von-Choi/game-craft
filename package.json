@@ -1,6 +1,6 @@
 {
   "name": "game-craft",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Agent skill for game design, game UI, and game UX with static UI audit, progression curve simulation, project inventory, and design document scaffolding tools.",
   "type": "module",
   "private": true,
@@ -28,6 +28,9 @@
     "agent-skill",
     "claude-code",
     "codex",
+    "mcode",
+    "antigravity",
+    "gemini",
     "unity",
     "godot",
     "unreal",

@@ -12,8 +12,8 @@
 
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
-import { readFile, readdir, stat } from 'node:fs/promises';
-import { dirname, extname, join, resolve } from 'node:path';
+import { readFile, readdir, realpath, stat } from 'node:fs/promises';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import process from 'node:process';
 
 /**
@@ -64,6 +64,7 @@ const SIZE_UTILITY_CLASS_RE = /^(w|h|max-w|max-h|size)-(?!auto$|none$)/;
 const RELATIVE_IMPORT_RE = /(?:\bimport\s*(?:[\w*{}\s,$]+\s*from\s*)?|\bexport\s*[\w*{}\s,$]+\s*from\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
 const SELECTOR_CALL_RE = /\b(?:querySelectorAll|querySelector|closest|matches|getElementsByTagName)\s*\(\s*(['"`])([^'"`\n]*)\1/g;
 const MAX_IMPORT_DEPTH = 3;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 /**
  * Converts a character offset within a text string into a 1-indexed line number.
@@ -773,24 +774,40 @@ function resolveRelativeRef(ref, baseFile) {
 }
 
 /**
- * Reads a script and, recursively up to MAX_IMPORT_DEPTH, the relative modules it imports.
- * Returns false when any relative target is missing; bare package imports are ignored.
+ * Reads a UTF-8 file only when its resolved real path stays inside rootRealPath (when provided)
+ * and its size does not exceed MAX_FILE_BYTES. Returns null on escape, oversize, or I/O error.
  */
-async function readScriptTree(path, depth, seen, texts) {
+async function readBoundedFile(filePath, rootRealPath) {
+  try {
+    const targetReal = await realpath(filePath);
+    if (rootRealPath) {
+      const rel = relative(rootRealPath, targetReal);
+      if (rel.startsWith('..') || isAbsolute(rel)) return null;
+    }
+    const st = await stat(targetReal);
+    if (!st.isFile() || st.size > MAX_FILE_BYTES) return null;
+    return await readFile(targetReal, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Reads a script and, recursively up to MAX_IMPORT_DEPTH, the relative modules it imports.
+ * Returns false when any relative target is missing or outside rootRealPath; bare package
+ * imports are ignored.
+ */
+async function readScriptTree(path, depth, seen, texts, rootRealPath) {
   if (seen.has(path)) return true;
   seen.add(path);
-  let text;
-  try {
-    text = await readFile(path, 'utf8');
-  } catch {
-    return false;
-  }
+  const text = await readBoundedFile(path, rootRealPath);
+  if (text === null) return false;
   texts.push(text);
   if (depth >= MAX_IMPORT_DEPTH) return true;
   let complete = true;
   for (const match of text.matchAll(RELATIVE_IMPORT_RE)) {
     const target = resolve(dirname(path), match[1]);
-    if (!(await readScriptTree(target, depth + 1, seen, texts))) complete = false;
+    if (!(await readScriptTree(target, depth + 1, seen, texts, rootRealPath))) complete = false;
   }
   return complete;
 }
@@ -798,9 +815,11 @@ async function readScriptTree(path, depth, seen, texts) {
 /**
  * Resolves the scripts and stylesheets a page links with relative paths into a context
  * { scripts, styles, scriptsComplete, stylesComplete }. Inline scripts are included; a
- * reference that cannot be read marks the matching side incomplete.
+ * reference that cannot be read or escapes auditRoot marks the matching side incomplete.
  */
-async function resolveLinkedContext(fileText, file) {
+async function resolveLinkedContext(fileText, file, auditRoot) {
+  const rootCandidate = auditRoot ? resolve(auditRoot) : dirname(resolve(file));
+  const rootRealPath = await realpath(rootCandidate).catch(() => rootCandidate);
   const refs = externalRefs(fileText);
   const scripts = inlineScripts(fileText);
   for (const body of scripts.slice()) {
@@ -810,7 +829,7 @@ async function resolveLinkedContext(fileText, file) {
   const seen = new Set();
   for (const ref of refs.scripts) {
     const path = resolveRelativeRef(ref, file);
-    if (!path || !(await readScriptTree(path, 1, seen, scripts))) scriptsComplete = false;
+    if (!path || !(await readScriptTree(path, 1, seen, scripts, rootRealPath))) scriptsComplete = false;
   }
   const styles = [];
   let stylesComplete = true;
@@ -820,10 +839,11 @@ async function resolveLinkedContext(fileText, file) {
       stylesComplete = false;
       continue;
     }
-    try {
-      styles.push(await readFile(path, 'utf8'));
-    } catch {
+    const text = await readBoundedFile(path, rootRealPath);
+    if (text === null) {
       stylesComplete = false;
+    } else {
+      styles.push(text);
     }
   }
   return { scripts, styles, scriptsComplete, stylesComplete };
@@ -1206,17 +1226,22 @@ async function main(argv) {
     return parsed.showHelp || parsed.targets.length === 0 ? 0 : 2;
   }
 
-  const allFiles = [];
+  const fileRoots = new Map();
   for (const target of parsed.targets) {
-    allFiles.push(...await collectFiles(target));
+    const targetStat = await stat(target);
+    const auditRoot = targetStat.isDirectory() ? resolve(target) : dirname(resolve(target));
+    for (const file of await collectFiles(target)) {
+      if (!fileRoots.has(file)) fileRoots.set(file, auditRoot);
+    }
   }
 
-  const uniqueFiles = [...new Set(allFiles)];
+  const uniqueFiles = [...fileRoots.keys()];
   const findings = [];
   for (const file of uniqueFiles) {
-    const fileText = await readFile(file, 'utf8');
+    const fileText = await readBoundedFile(file, fileRoots.get(file));
+    if (fileText === null) continue;
     const ext = extname(file).toLowerCase();
-    const linked = HTML_EXTENSIONS.has(ext) ? await resolveLinkedContext(fileText, file) : undefined;
+    const linked = HTML_EXTENSIONS.has(ext) ? await resolveLinkedContext(fileText, file, fileRoots.get(file)) : undefined;
     findings.push(...auditFile(fileText, file, ext, parsed.budget, parsed.minFont, linked));
   }
 

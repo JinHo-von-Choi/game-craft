@@ -13,16 +13,20 @@ while [ $# -gt 0 ]; do
     --dir) TARGETS+=("$2"); shift 2 ;;
     -h|--help)
       echo "Usage: ./install.sh [--copy] [--dir <skills dir>]..."
-      echo "  Default targets: ~/.claude/skills ~/.codex/skills ~/.agents/skills (only those that exist)"
+      echo "  Default targets: ~/.claude/skills ~/.codex/skills ~/.minimax/skills ~/.gemini/config/skills"
+      echo "  (falls back to ~/.agents/skills if ~/.codex/skills is absent; only existing dirs are linked)"
       exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 if [ ${#TARGETS[@]} -eq 0 ]; then
-  for d in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.agents/skills"; do
+  for d in "$HOME/.claude/skills" "$HOME/.codex/skills" "$HOME/.minimax/skills" "$HOME/.gemini/config/skills"; do
     [ -d "$d" ] && TARGETS+=("$d")
   done
+  if [ ! -d "$HOME/.codex/skills" ] && [ -d "$HOME/.agents/skills" ]; then
+    TARGETS+=("$HOME/.agents/skills")
+  fi
 fi
 
 if [ ${#TARGETS[@]} -eq 0 ]; then

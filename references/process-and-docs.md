@@ -3,6 +3,24 @@
 언제 읽는가: 설계 문서를 쓰거나 크기를 정할 때, 설계/감사/구현 보고의 형식을 맞출 때, 프로토타입과 범위를 정할 때, 라이브 지표를 해석하거나 Steam/itch.io 출시와 게임 잼을 준비할 때.
 관련 문서: references/design-frameworks.md, references/playtesting-and-telemetry.md, references/loops-progression-economy.md.
 
+## 목차
+
+- [1. 디자인 필러와 비전 문장](#1-디자인-필러와-비전-문장)
+- [2. 문서 크기 세 가지](#2-문서-크기-세-가지)
+- [3. 설계 출력 계약 (표준)](#3-설계-출력-계약-표준)
+- [4. 감사 보고 계약 (읽기 전용)](#4-감사-보고-계약-읽기-전용)
+- [5. 구현 계약](#5-구현-계약)
+- [6. 프로토타입](#6-프로토타입)
+- [7. 범위: 버티컬 슬라이스와 MoSCoW](#7-범위-버티컬-슬라이스와-moscow)
+- [8. 플레이테스트 주도 반복](#8-플레이테스트-주도-반복)
+- [9. 소규모 팀 Kanban](#9-소규모-팀-kanban)
+- [10. 포스트모템](#10-포스트모템)
+- [11. 라이브 운영 KPI](#11-라이브-운영-kpi)
+- [12. 출시 체크리스트](#12-출시-체크리스트)
+- [13. 게임 잼 워크플로](#13-게임-잼-워크플로)
+- [체크리스트](#체크리스트)
+- [출처](#출처)
+
 ## 1. 디자인 필러와 비전 문장
 
 필러(design pillar, 설계 기둥)는 모든 결정이 봉사해야 하는 협상 불가 속성 3개에서 5개다. Schell의 Lens of Essential Experience와 Lens of Unification, DDE의 의도된 경험을 실무 형태로 옮긴 것이다(출처: Schell 렌즈 요약, https://notesbylex.com/the-art-of-game-design-a-book-of-lenses-2nd-edition-by-jesse-schell). 판정 규칙: 기능 하나를 거절하는 근거로 쓸 수 없는 필러는 필러가 아니라 구호다.

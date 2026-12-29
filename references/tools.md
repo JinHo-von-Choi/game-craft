@@ -9,6 +9,15 @@
 | scripts/curve-sim.mjs | 경험치·레벨·경제 곡선 시뮬레이션, 환생 회차 시뮬레이션 | 0 정상, 2 사용법 오류 |
 | scripts/design-card.mjs | 디자인 카드, 원페이지, 전체 GDD 뼈대 생성 | 0 정상, 2 사용법 오류 |
 
+## 목차
+
+- [1. project-inventory.mjs](#1-project-inventorymjs)
+- [2. ui-audit.mjs](#2-ui-auditmjs)
+- [3. curve-sim.mjs](#3-curve-simmjs)
+- [4. design-card.mjs](#4-design-cardmjs)
+- [체크리스트](#체크리스트)
+- [출처](#출처)
+
 ## 1. project-inventory.mjs
 
 ```

@@ -3,6 +3,22 @@
 언제 읽는가: HUD를 새로 배치하거나, 기존 HUD가 화면을 가린다는 지적을 받았거나, HUD 요소(체력, 탄약, 미니맵, 조준선, 피격 방향, 라디얼 메뉴, QTE)의 표현 방식을 고를 때.
 레이아웃 구현과 화면 흐름은 references/ui-layout-and-screens.md, 글꼴과 테마와 모션은 references/ui-typography-and-theme.md 참조.
 
+## 목차
+
+- [1. UI 분류 체계: diegetic, non-diegetic, spatial, meta](#1-ui-분류-체계-diegetic-non-diegetic-spatial-meta)
+- [2. 정보 위계](#2-정보-위계)
+- [3. 플레이필드 보호 규칙](#3-플레이필드-보호-규칙)
+- [4. safe area](#4-safe-area)
+- [5. 한눈 읽기: 중심시와 주변시](#5-한눈-읽기-중심시와-주변시)
+- [6. HUD 요소별 규칙](#6-hud-요소별-규칙)
+- [7. 움직임 위의 가독성](#7-움직임-위의-가독성)
+- [8. 안티패턴 통합 목록](#8-안티패턴-통합-목록)
+- [9. 유명 UI 분석 사례](#9-유명-ui-분석-사례)
+- [10. 레퍼런스 컬렉션](#10-레퍼런스-컬렉션)
+- [11. ui-audit 대응표](#11-ui-audit-대응표)
+- [체크리스트](#체크리스트)
+- [출처](#출처)
+
 ## 1. UI 분류 체계: diegetic, non-diegetic, spatial, meta
 
 분류의 기원은 Erik Fagerholt와 Magnus Lorentzon의 2009년 Chalmers 석사 논문 "Beyond the HUD"다. EA DICE와 함께 작성했고, 두 축으로 UI를 나눈다. Fiction 축은 요소가 서사 세계의 일부인지(아바타가 그 존재를 아는지), Geometry 축은 3D 공간에 그려지는지 2D 오버레이인지를 묻는다 (출처: Fagerholt and Lorentzon 2009, https://www.semanticscholar.org/paper/Beyond-the-HUD-User-Interfaces-for-Increased-Player-Fagerholt-Lorentzon/16ee02a8839923752c6bc93f294bec67d73a586e). 논문의 네 번째 사분면 이름 "HUD"는 Stonehouse 2014 이후 "non-diegetic"으로 굳었다.

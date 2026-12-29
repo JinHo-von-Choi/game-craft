@@ -168,3 +168,13 @@ test('review regressions: qualified selectors, commented scripts, non-constraini
   const codes = auditFile(html, menuPath, '.html', 25, 12, await resolveLinkedContext(html, menuPath)).map((f) => f.code);
   assert.ok(!codes.includes('UNVERIFIED_CONTROL'));
 });
+
+test('resolveLinkedContext blocks parent directory traversal outside the audit root', async () => {
+  const menuPath = join(fixtures, 'linked', 'menu.html');
+  const traversalHtml = '<link rel="stylesheet" href="../../panel-bad.uss"><script src="../../ui-audit.mjs"></script><button class="x">Go</button>';
+  const ctx = await resolveLinkedContext(traversalHtml, menuPath, join(fixtures, 'linked'));
+  assert.equal(ctx.scriptsComplete, false);
+  assert.equal(ctx.stylesComplete, false);
+  assert.equal(ctx.scripts.length, 0);
+  assert.equal(ctx.styles.length, 0);
+});

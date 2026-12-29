@@ -3,6 +3,21 @@
 언제 읽는가: 브라우저 게임(Phaser, PixiJS, three.js, R3F, 순수 canvas)의 HUD, 메뉴, 입력 게이팅, 모바일 웹 대응을 설계하거나 리뷰할 때.
 엔진별 API는 references/ui-engine-cookbook.md, HUD 배치 원칙은 references/ui-hud-principles.md, 접근성 기준은 references/accessibility.md 참조.
 
+## 목차
+
+- [1. 기본 분할: 월드는 canvas, 글자는 DOM](#1-기본-분할-월드는-canvas-글자는-dom)
+- [2. HUD 오버레이 구조와 예산](#2-hud-오버레이-구조와-예산)
+- [3. 포인터, 터치, 모바일 조작](#3-포인터-터치-모바일-조작)
+- [4. 포인터 락과 카메라 입력 게이팅](#4-포인터-락과-카메라-입력-게이팅)
+- [5. 전체 화면, PWA, 방향](#5-전체-화면-pwa-방향)
+- [6. CSS: 뷰포트 단위, safe area, 반응형 붕괴](#6-css-뷰포트-단위-safe-area-반응형-붕괴)
+- [7. 모션, 블러, 갱신 성능](#7-모션-블러-갱신-성능)
+- [8. 모델에게 게임 UI를 요청하는 프롬프트](#8-모델에게-게임-ui를-요청하는-프롬프트)
+- [9. WebGPU 2026과 WebXR UI](#9-webgpu-2026과-webxr-ui)
+- [10. 감사 통과 HUD 골격](#10-감사-통과-hud-골격)
+- [체크리스트](#체크리스트)
+- [출처](#출처)
+
 ## 1. 기본 분할: 월드는 canvas, 글자는 DOM
 
 기본 가정은 "build the game world in canvas or WebGL, and build text-heavy UI in DOM." (출처: openai game-ui-frontend, https://github.com/openai/plugins/tree/main/plugins/game-studio). DOM은 텍스트 셰이핑, 폰트 대체, 접근성 트리, 포커스, IME, CSS 레이아웃을 그대로 준다. 대가는 합성 레이어 하나와 포인터 이벤트 라우팅이다.

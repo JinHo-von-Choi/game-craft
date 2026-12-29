@@ -3,6 +3,27 @@
 언제 읽는가: 설정 메뉴, 자막, 조작 리매핑, 난이도와 보조 모드, 광과민성, 멀미 옵션, 스크린 리더, 플랫폼 인증(Steam Deck, CVAA)을 설계하거나 출시 전 점검할 때.
 연관 문서: references/ui-typography-and-theme.md, references/ui-layout-and-screens.md, references/ux-and-game-feel.md, references/platform-lenses.md.
 
+## 목차
+
+- [1. 기준 체계와 채택 규칙](#1-기준-체계와-채택-규칙)
+- [2. Game Accessibility Guidelines](#2-game-accessibility-guidelines)
+- [3. Xbox Accessibility Guidelines](#3-xbox-accessibility-guidelines)
+- [4. AbleGamers APX와 PlayStation 태그](#4-ablegamers-apx와-playstation-태그)
+- [5. CVAA](#5-cvaa)
+- [6. 색각](#6-색각)
+- [7. 자막과 캡션](#7-자막과-캡션)
+- [8. 조작: 리매핑, 홀드 대 토글](#8-조작-리매핑-홀드-대-토글)
+- [9. 난이도 옵션과 보조 모드](#9-난이도-옵션과-보조-모드)
+- [10. 광과민성](#10-광과민성)
+- [11. 멀미](#11-멀미)
+- [12. 스크린 리더와 TTS](#12-스크린-리더와-tts)
+- [13. 햅틱](#13-햅틱)
+- [14. Steam Deck Verified 요건](#14-steam-deck-verified-요건)
+- [15. 게임 UI로 옮겨 오는 WCAG 2.2 항목](#15-게임-ui로-옮겨-오는-wcag-22-항목)
+- [16. 등급별 접근성 체크리스트와 ui-audit 코드 매핑](#16-등급별-접근성-체크리스트와-ui-audit-코드-매핑)
+- [체크리스트](#체크리스트)
+- [출처](#출처)
+
 ## 1. 기준 체계와 채택 규칙
 
 GAG 3단계는 출시 등급(필수, 권장, 선택)의 뼈대, XAG는 수치 기준, APX는 난이도 조정의 어휘, 미국 CVAA는 미국에서 제공되는 게임에 채팅(ACS)이 있을 때의 법적 의무, WCAG 2.2는 대비, 대상 크기, 점멸 수치, Steam Deck Verified는 플랫폼 인증 요건으로 쓴다.

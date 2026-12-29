@@ -2,6 +2,18 @@
 
 언제 읽는가: 검증된 완성작에서 우리 프로젝트로 옮길 설계 결정을 뽑을 때, 팀 규모나 목표를 사례와 비교할 때, 기획서에 근거를 붙일 때. 루프와 진행의 일반 개념은 references/loops-progression-economy.md, 지식 진행과 퍼즐 설계는 references/level-narrative-systems.md 참조.
 
+## 목차
+
+- [1. Blue Prince — 확률을 실패가 아니라 배치 선택으로](#1-blue-prince-확률을-실패가-아니라-배치-선택으로)
+- [2. PEAK — 재미가 굳은 뒤에 마케팅](#2-peak-재미가-굳은-뒤에-마케팅)
+- [3. Clair Obscur: Expedition 33 — 33명 팀과 블루프린트 95%](#3-clair-obscur-expedition-33-33명-팀과-블루프린트-95)
+- [4. Outer Wilds — 진행을 아이템이 아니라 지식으로](#4-outer-wilds-진행을-아이템이-아니라-지식으로)
+- [5. Hades — 죽음을 진행으로 만드는 대사량](#5-hades-죽음을-진행으로-만드는-대사량)
+- [6. Tunic — 진행 안내서를 수집품으로](#6-tunic-진행-안내서를-수집품으로)
+- [7. Return of the Obra Dinn — 추론을 독려하는 검증 규칙](#7-return-of-the-obra-dinn-추론을-독려하는-검증-규칙)
+- [케이스를 자기 프로젝트로 옮기는 절차](#케이스를-자기-프로젝트로-옮기는-절차)
+- [출처](#출처)
+
 ## 1. Blue Prince — 확률을 실패가 아니라 배치 선택으로
 
 배경: Dogubomb이 개발하고 Raw Fury가 배급한 방 프롬프트 퍼즐 게임. 2025년 출시 후 각종 게임상 후보에 오른 인디 대작 (출처: Slant Magazine, https://www.slantmagazine.com/games/blue-prince-review).

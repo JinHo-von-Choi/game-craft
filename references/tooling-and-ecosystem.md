@@ -79,6 +79,7 @@ Unity 1차 AI: AI 메뉴와 기능은 Unity 6000.0.76f1 또는 6.3(6000.3) 이�
 - Roblox/studio-rust-mcp-server(486, MIT): 공식 Roblox Studio MCP, Rust. Chrrxs/robloxstudio-mcp(209, MIT): 플레이테스트 제어, 스크린샷과 입력, 멀티플레이 시험, 피어별 상태. QA에 가장 적합.
 - phaserjs/editor-mcp-server(35): 공식 Phaser Editor MCP이나 마지막 push 2025-09로 휴면, Phaser 4 이전.
 - pixellab-code/pixellab-mcp(42): 캐릭터, 회전, 애니메이션, 타일셋, UI 패널, 폰트, 아이콘 생성.
+- gameref MCP / CLI: 오픈소스 게임 저장소에서 추출·교차 검수한 구현 사례, 튜닝 수치, 커밋 수정 이력, 스토리·캐릭터·대사, 상업 이용 근거가 확인된 에셋을 검색하고 `ATTRIBUTION.md`와 함께 내보낸다. 상세 호출 순서와 라이선스 규칙은 `references/gameref.md` 참조.
 - Meshy: MCP 서버, Blender와 Unity 1차 플러그인, REST API.
 - GameAnalytics, ByteBrew, Amplitude가 공식 MCP 서버를 낸다(출처: https://github.com/pixellab-code/pixellab-mcp; https://www.meshy.ai/blog/best-ai-tools-for-3d-game-assets; https://tech-insider.org/unity-analytics-vs-gameanalytics-vs-playfab-insights-2026/).
 
@@ -126,6 +127,7 @@ Unity 1차 AI: AI 메뉴와 기능은 Unity 6000.0.76f1 또는 6.3(6000.3) 이�
 
 ## 5. 에셋 생성
 
+- 기존 에셋 우선 확인: `gameref`가 연결되어 있으면 신규 생성 전에 `search_assets(commercial_only=True)`와 `view_asset`으로 상업 이용 근거가 확인된 오픈소스 에셋을 먼저 찾고, 채택 시 `export_asset`으로 복사해 `ATTRIBUTION.md`를 배포물에 포함한다(`references/gameref.md`).
 - 픽셀아트(캐릭터 스프라이트, 8방향 회전, 애니메이션, 타일셋, 맵, UI 패널, 폰트, 아이콘)는 /pixellab 스킬로 넘긴다. 이 스킬 안에서 픽셀아트 생성 절차를 다시 만들지 않는다.
 - 3D: Meshy는 MCP, Blender/Unity 플러그인, REST API를 갖는다. Tripo는 더 깨끗하고 닫힌 메시를 낸다고 보고되지만 네이티브 리깅이 없고 하위 요금제에서 내보내기 형식이 제한된다. 엔진 공통 기본 형식은 메시, 텍스처, 스켈레톤을 묶는 `.glb`다(출처: https://www.meshy.ai/blog/best-ai-tools-for-3d-game-assets; https://www.tripo3d.ai/compare/tripo-vs-meshy).
 - 2D와 컨셉: Scenario, Layer, Unity 6.3 Generators가 같은 영역을 덮는다. 스프라이트 정규화는 openai game-studio의 `normalize_sprite_strip.py` 계열 스크립트와 aldegad/sprite-gen이 참조점이다.
@@ -202,6 +204,7 @@ Phaser 버전 불일치: agas는 새 프로젝트 기준선을 Phaser 4.2로 둔
 
 | 요청 유형 | 1순위 | 대안 또는 조건 |
 |-|-|-|
+| 오픈소스 게임 구현·수치·수정 사례·스토리·상업 에셋 레퍼런스 | gameref MCP / CLI (`references/gameref.md`) | 미설치 시 `references/goat-hard-cases.md`와 장르·UX 문서 |
 | Unity 에디터 조작(씬, 프리팹, 에셋) | CoplayDev/unity-mcp | Unity 6.3 이상은 Unity AI Assistant/Generators |
 | Godot 씬 편집과 결정적 플레이테스트 | satelliteoflove/godot-mcp | 실행과 출력 캡처만이면 Coding-Solo/godot-mcp |
 | Unity와 Godot 병행 프로젝트 | Glade-tool/glade-mcp | 엔진별 전용 서버 |

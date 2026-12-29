@@ -3,4 +3,6 @@ node_modules/
 *.log
 .unlazy/
 .unlazy-hook-state.json
+.samcheonpo/
+.serena/
 .claude/settings.local.json
